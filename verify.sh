@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export LC_ALL=C
+export PYTHONHASHSEED=0
+export PYTHONDONTWRITEBYTECODE=1
+
+REPO_ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$REPO_ROOT"
+
+mkdir -p data
+
+TMPBIN="$(mktemp -d)"
+trap 'rm -rf "$TMPBIN"' EXIT
+
+echo "[1/8] Compiling zero-dependency ISO C++17 solvers (-Wall -Wextra -Wpedantic -Werror)"
+g++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+    -o "$TMPBIN/misner_sharp_1d" submission/misner_sharp_1d.cpp -lm
+g++ -O3 -std=c++17 -Wall -Wextra -Wpedantic -Werror \
+    -o "$TMPBIN/reentry_3d_spectral" submission/reentry_3d_spectral.cpp -lm
+
+echo "[2/8] Running first-principles SymPy GR derivation audit"
+python3 -B submission/derive_newtonian_2nd_order.py
+
+echo "[3/8] Running outward-rounded Arb/ACB and exact Si/Ci kernel certifications"
+python3 -B submission/arb_sigw_kernels.py
+
+echo "[4/8] Running primary-source symbolic errata verification"
+python3 -B submission/verify_primary_sources.py
+
+echo "[5/8] Running 1D full-GR Misner-Sharp horizon-reentry suite (N=701, t=200 t_m)"
+"$TMPBIN/misner_sharp_1d" 701 200 14 > data/misner_sharp_1d_results.json
+
+echo "[6/8] Running 3D pseudo-spectral nonlinear reentry + 4-channel h^(3) suite (N=32, 48 steps, xi_f=20.0)"
+"$TMPBIN/reentry_3d_spectral" 32 48 20.0 > data/reentry_3d_results.json
+
+echo "[7/8] Building USR transition-profile and width accuracy boundary map"
+python3 -B submission/usr_accuracy_map.py
+
+echo "[8/8] Building deterministic SHA-256 manifest and running 16/16 tamper suite"
+python3 -B submission/build_manifest.py
+python3 -B submission/tamper_suite.py
+
+PYC_COUNT="$(python3 -B -c 'import os; print(sum(1 for r,d,fs in os.walk(".") if ".git" not in r.split(os.sep) for f in fs if f.endswith(".pyc") or f.endswith(".pyo")))')"
+echo "PYC_COUNT=${PYC_COUNT}"
+test "$PYC_COUNT" -eq 0
+
+python3 -B - <<'EOF'
+import json
+gr = json.load(open("data/gr_derivation_audit.json"))
+ac = json.load(open("data/arb_certificates.json"))
+ps = json.load(open("data/primary_source_audit.json"))
+ms = json.load(open("data/misner_sharp_1d_results.json"))
+r3 = json.load(open("data/reentry_3d_results.json"))
+tp = json.load(open("data/tamper_results.json"))
+ms_map = {round(c["mu"], 4): c for c in ms["cases"]}
+r3_map = {r["label"]: r for r in r3["runs"]}
+g01 = r3_map["gauss_s010_A1e-3"]
+summary = {
+    "status": "PASS",
+    "problem": "PC-002270",
+    "classification": "partial_result",
+    "gr_S2_12_resid": gr["gr_2nd_order"]["S2_12_diff_vs_standard"],
+    "gr_eq2_03_resid": gr["gr_2nd_order"]["eq2_03_diff_vs_exact"],
+    "it_all_zero_in_ball": all(c["IT_zero_in_ball"] for c in ac["kt_and_gauge_cancellation"]["cases"]),
+    "kt_Q1": ac["kt_table1"]["Q_1_computed"],
+    "kt_max_table1_rel_diff": ac["kt_table1"]["max_table1_rel_diff"],
+    "yuan_I2_sq_rel_err_vs_KT": ac["yuan_1906_exact_kernels"]["max_I2_sq_rel_err_vs_KT"],
+    "collinear_psi2_slope_ratio": ac["collinear_psi2_secular_resonance"]["slope_ratio"],
+    "ms_mu0001_RA_Delta": [round(ms_map[0.001]["R_A"], 6), round(ms_map[0.001]["Delta_delta"], 6)],
+    "ms_mu04_RA_Delta": [round(ms_map[0.4]["R_A"], 6), round(ms_map[0.4]["Delta_delta"], 6)],
+    "ms_mum04_RA_Delta": [round(ms_map[-0.4]["R_A"], 6), round(ms_map[-0.4]["Delta_delta"], 6)],
+    "r3_g010_s4_frac": round(g01["s4_fraction_of_om3"], 6),
+    "r3_g010_A_crit_10pct": f"{g01['A_crit_int_10pct']:.4e}",
+    "primary_findings": ps["n_findings"],
+    "tamper_rejected": tp["status"],
+}
+print(json.dumps(summary, sort_keys=True))
+EOF

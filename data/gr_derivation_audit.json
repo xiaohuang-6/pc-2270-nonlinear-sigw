@@ -1,0 +1,25 @@
+{
+  "gr_2nd_order": {
+    "S2_12_diff_vs_standard": "0",
+    "T_Phi_ode_residual": "0",
+    "collinear_Sr2_O_eta_m1": "0",
+    "collinear_Sr2_O_eta_m2_cos_diff": "-18",
+    "collinear_Sr2_O_eta_m2_cos_sum": "18",
+    "collinear_Sr2_O_eta_m2_sin_diff": "0",
+    "collinear_Sr2_O_eta_m2_sin_sum": "0",
+    "d11_ph_minus_ps_diff_vs_2307_A11": "0",
+    "d11_ph_minus_ps_diff_vs_2S2": "0",
+    "diff_2307_wave_raw": "0",
+    "diff_G2_00_ours_pos_minus_2307": "0",
+    "diff_G2_01_ours_minus_2307": "0",
+    "eq2_03_diff_vs_exact": "0"
+  },
+  "third_order_and_errata": {
+    "HYK_2412_eq7_trace_diff": "4*dps**2/(3*psi**6)",
+    "S3_1_1906_minus_2106": "0",
+    "Sphi2_2106_eq702_c1_diff": "0",
+    "Sphi2_2106_eq702_c2_diff": "2*ub**2 - 2*vb**2",
+    "Yuan_1906_eq329_coeff": "1/12 (exact is 1/24 for summed +/x with P_h defined per polarization or 1/24 with factor 2 in <h_{ij}h^{ij}>)",
+    "Yuan_1906_eq403_over_KT_prefactor": "2"
+  }
+}

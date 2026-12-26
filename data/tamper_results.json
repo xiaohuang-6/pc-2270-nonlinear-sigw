@@ -1,0 +1,88 @@
+{
+  "all_rejected": true,
+  "rejected": 16,
+  "status": "16/16",
+  "tests": [
+    {
+      "reason": "S2_12 residual nonzero",
+      "rejected": true,
+      "test": "T01_gr_S2_12_nonzero"
+    },
+    {
+      "reason": "Yuan 1906 prefactor ratio corrupted",
+      "rejected": true,
+      "test": "T02_gr_yuan_ratio_corrupt"
+    },
+    {
+      "reason": "Q(1.0) out of tolerance",
+      "rejected": true,
+      "test": "T03_arb_Q1_shifted"
+    },
+    {
+      "reason": "IT gauge cancellation ball failed",
+      "rejected": true,
+      "test": "T04_arb_IT_ball_fail"
+    },
+    {
+      "reason": "I2*I4 at kt=1.30 must be negative",
+      "rejected": true,
+      "test": "T05_arb_I24_sign_flip"
+    },
+    {
+      "reason": "HYK exact cancellation at mu=1 failed",
+      "rejected": true,
+      "test": "T06_arb_HYK_mu1_spurious"
+    },
+    {
+      "reason": "HYK divergence at mu=1/3 failed",
+      "rejected": true,
+      "test": "T07_arb_HYK_mu033_fake_finite"
+    },
+    {
+      "reason": "collinear Psi^(2) slope ratio out of tolerance",
+      "rejected": true,
+      "test": "T08_arb_collinear_slope_corrupt"
+    },
+    {
+      "reason": "MS linear limit mu=0.001 failed",
+      "rejected": true,
+      "test": "T09_ms_linear_limit_bad"
+    },
+    {
+      "reason": "MS nonlinear enhancement at mu=0.4 failed",
+      "rejected": true,
+      "test": "T10_ms_mu04_RA_inverted"
+    },
+    {
+      "reason": "MS nonlinear suppression at mu=-0.4 failed",
+      "rejected": true,
+      "test": "T11_ms_mum04_RA_inverted"
+    },
+    {
+      "reason": "S4 channel must dominate om3",
+      "rejected": true,
+      "test": "T12_3d_s4_not_dominant"
+    },
+    {
+      "reason": "om3_over_om2_int must be positive",
+      "rejected": true,
+      "test": "T13_3d_om3_negative"
+    },
+    {
+      "reason": "primary source findings count/status invalid",
+      "rejected": true,
+      "test": "T14_primary_finding_dropped"
+    },
+    {
+      "reason": "USR accuracy threshold monotonicity violated",
+      "rejected": true,
+      "test": "T15_usr_map_nonmonotone"
+    },
+    {
+      "reason": "sha256 mismatch proof.md",
+      "rejected": true,
+      "test": "T16_manifest_proof_byte_tamper"
+    }
+  ],
+  "total": 16
+}

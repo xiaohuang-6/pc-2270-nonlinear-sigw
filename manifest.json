@@ -1,0 +1,27 @@
+{
+  "file_count": 20,
+  "files": {
+    "LICENSE": "d3e1d4abea5d850a98d3f87000b541ea5f9103f5b09f02695675020871179157",
+    "README.md": "bfe4f14d21cdb156d09d3a0ccc0b76e6d8d01410912e759d987ba7a925f00b77",
+    "data/arb_certificates.json": "db50617f11bf5fa5e65c7797f02fe3dba7490f0e9744a92434259048eef7049a",
+    "data/gr_derivation_audit.json": "73ab367a5e8baefe9c7f6173dbc52a03d7a1a3650e9d0c8567389c17100c1e16",
+    "data/misner_sharp_1d_results.json": "562297e1ee4a3e7e76a32b239dd1ea8a12b9c6e7d242309219767b42553f51be",
+    "data/primary_source_audit.json": "7a7a73aeaafc9009be523636f5bfc50028abcb27052b9a1b6c783f0cf17a2236",
+    "data/reentry_3d_results.json": "eccfd13f42b708801bd9e64ebbff85be8ac634204740fe39c00b815a0092e270",
+    "data/usr_accuracy_map.json": "41189b25b74c587eff308cbf62b0ec74c88539c41d648921b73e925998aa7c0e",
+    "log.md": "724a6660bfc0507c72790a6ea418136c84dd63d6d7e14af7d6e199da46bf6ff1",
+    "proof.md": "2ff8cbe5154640f7aeb85ec2827647db25eb71540ac0144eb343ddec076753c4",
+    "submission/arb_sigw_kernels.py": "a3727d7d15eeb619509773648645f0ad338fb650e32b899fb7c0ec5757604fd0",
+    "submission/build_manifest.py": "7788b404c3694a75666c5743c66e080cd30749329b83a4e7c08ca9520ff869c9",
+    "submission/derive_newtonian_2nd_order.py": "c4e31d733ccafa5cb45d206b0e33e7bc0bbfec41c292abdc27daa4037d2ec1a3",
+    "submission/misner_sharp_1d.cpp": "afed755b5f3cb54c6b0e35f3bbc08d73d4412b76a6b2ed9db94d7147cd53420f",
+    "submission/reentry_3d_spectral.cpp": "53506ca64dbd2df4b09cee9b16157b97008027527b663d381c1d1fbaa4f721f6",
+    "submission/tamper_suite.py": "986a988a8caa41ad91cce4b7c5abbad3c247bd70d6fddcc175f66d2f84a60310",
+    "submission/usr_accuracy_map.py": "c3f3b67bd72d080e707ff092dd589998e8ffd977a44abb40939ae483948782d4",
+    "submission/verify_primary_sources.py": "13f22a6cc7040eb871a6d716e02f560ea8f4df62b8d46395b56a60fd5d45ebd8",
+    "trace/events.jsonl": "5f74389d94373f442e84d7cd9e44044f025d0eecaf11696ca6655e3d9a2e7058",
+    "verify.sh": "87e706e64bfece8b18fc7fa6fffda35c7f6a96514be464afc19decc479e53c3e"
+  },
+  "problem": "PC-002270",
+  "title": "Nonlinear horizon-reentry corrections to scalar-induced gravitational-wave spectra"
+}

@@ -1,0 +1,47 @@
+[1/8] Compiling zero-dependency ISO C++17 solvers (-Wall -Wextra -Wpedantic -Werror)
+[2/8] Running first-principles SymPy GR derivation audit
+2*G_mix[0][0].c[2] (scal) = -16*phi1(eta, x1, x2)*Derivative(phi1(eta, x1, x2), (x1, 2)) - 16*phi1(eta, x1, x2)*Derivative(phi1(eta, x1, x2), (x2, 2)) - 6*Derivative(phi1(eta, x1, x2), eta)**2 - 6*Derivative(phi1(eta, x1, x2), x1)**2 - 6*Derivative(phi1(eta, x1, x2), x2)**2 - 2*Derivative(psi2(eta, x1, x2), (x1, 2)) - 2*Derivative(psi2(eta, x1, x2), (x2, 2)) + 6*Derivative(psi2(eta, x1, x2), eta)/eta - 24*phi1(eta, x1, x2)**2/eta**2 + 6*phi2(eta, x1, x2)/eta**2
+G2_00_2307 = -16*phi1(eta, x1, x2)*Derivative(phi1(eta, x1, x2), (x1, 2)) - 16*phi1(eta, x1, x2)*Derivative(phi1(eta, x1, x2), (x2, 2)) - 6*Derivative(phi1(eta, x1, x2), eta)**2 - 6*Derivative(phi1(eta, x1, x2), x1)**2 - 6*Derivative(phi1(eta, x1, x2), x2)**2 - 2*Derivative(psi2(eta, x1, x2), (x1, 2)) - 2*Derivative(psi2(eta, x1, x2), (x2, 2)) + 6*Derivative(psi2(eta, x1, x2), eta)/eta - 24*phi1(eta, x1, x2)**2/eta**2 + 6*phi2(eta, x1, x2)/eta**2
+diff_G2_00 (ours_pos - 2307) = 0
+diff_G2_01 (ours - 2307)     = 0
+
+EXACT d1^2(wave_1d - 2307 Eq.(A.16)) = 0
+
+EXACT Fourier-space 1D S_r^(2)(k1, k2, eta) (p = k1 + k2) =
+  -4*eta**2*k1**3*k2*Derivative(A1(eta), eta)*Derivative(A2(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 8*eta**2*k1**2*k2**2*Derivative(A1(eta), eta)*Derivative(A2(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 4*eta**2*k1*k2**3*Derivative(A1(eta), eta)*Derivative(A2(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 8*eta*k1**3*k2*A1(eta)*Derivative(A2(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 4*eta*k1**3*k2*A2(eta)*Derivative(A1(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 8*eta*k1**2*k2**2*A1(eta)*Derivative(A2(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 8*eta*k1**2*k2**2*A2(eta)*Derivative(A1(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 4*eta*k1*k2**3*A1(eta)*Derivative(A2(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 8*eta*k1*k2**3*A2(eta)*Derivative(A1(eta), eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 8*k1**4*A1(eta)*A2(eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) - 12*k1**3*k2*A1(eta)*A2(eta)/(k1**2 + 2*k1*k2 + k2**2) - 16*k1**2*k2**2*A1(eta)*A2(eta)/(k1**2 + 2*k1*k2 + k2**2) + 4*k1**2*Derivative(A1(eta), eta)*Derivative(A2(eta), eta)/(k1**2 + 2*k1*k2 + k2**2) - 12*k1*k2**3*A1(eta)*A2(eta)/(k1**2 + 2*k1*k2 + k2**2) - 8*k1*k2*Derivative(A1(eta), eta)*Derivative(A2(eta), eta)/(k1**2 + 2*k1*k2 + k2**2) - 8*k2**4*A1(eta)*A2(eta)/(3*k1**2 + 6*k1*k2 + 3*k2**2) + 4*k2**2*Derivative(A1(eta), eta)*Derivative(A2(eta), eta)/(k1**2 + 2*k1*k2 + k2**2)
+
+=== COLLINEAR ACOUSTIC RESONANCE (p = k1 + k2, EXACT derived eq) ===
+  O(eta^-1): 0
+  O(eta^-2) coeff cos((k1+k2)eta/sqrt(3)): 18
+  O(eta^-2) coeff sin((k1+k2)eta/sqrt(3)): 0
+  O(eta^-2) coeff cos((k1-k2)eta/sqrt(3)): -18
+  O(eta^-2) coeff sin((k1-k2)eta/sqrt(3)): 0
+  NOTE: compare 1D exact c_cp_m2 = 18 and c_cm_m2 = -18
+
+2106.01641v3 Eq. (702) S_phi^(2) c2 (exact - published) = 2*ub**2 - 2*vb**2
+2412.06764v1 Eq. (7) trace term (exact - published) = 4*dps**2/(3*psi**6)
+1906.11549v2 Eq. (403) prefactor = 1/192, exact KT equivalent = 1/384, ratio = 2
+
+Wrote data/gr_derivation_audit.json
+[3/8] Running outward-rounded Arb/ACB and exact Si/Ci kernel certifications
+1/4 Certifying KT I_RD & Inomata-Terada gauge cancellation in Arb...
+    max KT err = 7.801e-13, max IT resid = 9.751e-14, max IT rad = 6.000e-12
+2/4 Certifying KT Table I Q(n_s)...
+    Q(1.0) = 0.8222435627203981 (KT comment: 0.8222435684057772), max Table I rel diff = 3.403e-04
+3/4 Exact analytic Si/Ci evaluation of Yuan-Chen-Huang (1906.11549v2) I_2, I_3, I_4...
+    max |I2^2 - 4*I_KT^2|/4*I_KT^2 = 2.183e-77, neg I2*I4 k_tildes = [0.85, 1.18, 1.25, 1.3, 1.4, 1.5]
+4/4 Certifying Iovino HYK superhorizon correlator & collinear Psi^(2) secular resonance...
+    Collinear Psi^(2) z_env/y slope: empirical=15.5994572 vs analytic=15.58845727 (ratio=1.000706)
+    Non-collinear u=v=1 z_env(y=600)=172.383129 (bounded!)
+Wrote data/arb_certificates.json
+[4/8] Running primary-source symbolic errata verification
+Verified 10 primary-source findings -> data/primary_source_audit.json
+[5/8] Running 1D full-GR Misner-Sharp horizon-reentry suite (N=701, t=200 t_m)
+[6/8] Running 3D pseudo-spectral nonlinear reentry + 4-channel h^(3) suite (N=32, 48 steps, xi_f=20.0)
+[7/8] Building USR transition-profile and width accuracy boundary map
+Wrote data/usr_accuracy_map.json
+[8/8] Building deterministic SHA-256 manifest and running 16/16 tamper suite
+Wrote manifest.json (20 files)
+TAMPER_TESTS_REJECTED=16/16
+PYC_COUNT=0
+{"classification": "partial_result", "collinear_psi2_slope_ratio": 1.000706, "gr_S2_12_resid": "0", "gr_eq2_03_resid": "0", "it_all_zero_in_ball": true, "kt_Q1": "0.8222435627203981", "kt_max_table1_rel_diff": "3.403e-04", "ms_mu0001_RA_Delta": [1.001082, 0.00156], "ms_mu04_RA_Delta": [1.774963, 0.990105], "ms_mum04_RA_Delta": [0.672678, 0.447717], "primary_findings": 10, "problem": "PC-002270", "r3_g010_A_crit_10pct": "6.6137e-03", "r3_g010_s4_frac": 0.993563, "status": "PASS", "tamper_rejected": "16/16", "yuan_I2_sq_rel_err_vs_KT": "2.183e-77"}
