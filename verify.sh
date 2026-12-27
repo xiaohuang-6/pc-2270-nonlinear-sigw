@@ -34,7 +34,7 @@ echo "[5/8] Running 1D full-GR Misner-Sharp horizon-reentry suite (N=701, t=200 
 echo "[6/8] Running 3D pseudo-spectral nonlinear reentry + 4-channel h^(3) suite (N=32, 48 steps, xi_f=20.0)"
 "$TMPBIN/reentry_3d_spectral" 32 48 20.0 > data/reentry_3d_results.json
 
-echo "[7/8] Building USR transition-profile and width accuracy boundary map"
+echo "[7/8] Building Revision-1 diagnostic summary (withdrawn bounds noted explicitly)"
 python3 -B submission/usr_accuracy_map.py
 
 echo "[8/8] Building deterministic SHA-256 manifest and running 16/16 tamper suite"
@@ -52,26 +52,32 @@ ac = json.load(open("data/arb_certificates.json"))
 ps = json.load(open("data/primary_source_audit.json"))
 ms = json.load(open("data/misner_sharp_1d_results.json"))
 r3 = json.load(open("data/reentry_3d_results.json"))
+um = json.load(open("data/usr_accuracy_map.json"))
 tp = json.load(open("data/tamper_results.json"))
 ms_map = {round(c["mu"], 4): c for c in ms["cases"]}
 r3_map = {r["label"]: r for r in r3["runs"]}
+yuan_map = {round(r["k_tilde"], 4): r for r in ac["yuan_1906_exact_kernels"]["rows"]}
 g01 = r3_map["gauss_s010_A1e-3"]
 summary = {
     "status": "PASS",
     "problem": "PC-002270",
     "classification": "partial_result",
+    "linear_reentry_bounds": um["linear_reentry_accuracy_bounds_status"],
+    "i2i4_refutation_claim": um["i2i4_refutation_claim_status"],
     "gr_S2_12_resid": gr["gr_2nd_order"]["S2_12_diff_vs_standard"],
     "gr_eq2_03_resid": gr["gr_2nd_order"]["eq2_03_diff_vs_exact"],
     "it_all_zero_in_ball": all(c["IT_zero_in_ball"] for c in ac["kt_and_gauge_cancellation"]["cases"]),
     "kt_Q1": ac["kt_table1"]["Q_1_computed"],
     "kt_max_table1_rel_diff": ac["kt_table1"]["max_table1_rel_diff"],
     "yuan_I2_sq_rel_err_vs_KT": ac["yuan_1906_exact_kernels"]["max_I2_sq_rel_err_vs_KT"],
+    "yuan_I24_over_I22_kt1p15": yuan_map[1.15]["I24_over_I22"],
+    "yuan_I24_over_I22_kt1p30": yuan_map[1.3]["I24_over_I22"],
     "collinear_psi2_slope_ratio": ac["collinear_psi2_secular_resonance"]["slope_ratio"],
     "ms_mu0001_RA_Delta": [round(ms_map[0.001]["R_A"], 6), round(ms_map[0.001]["Delta_delta"], 6)],
     "ms_mu04_RA_Delta": [round(ms_map[0.4]["R_A"], 6), round(ms_map[0.4]["Delta_delta"], 6)],
     "ms_mum04_RA_Delta": [round(ms_map[-0.4]["R_A"], 6), round(ms_map[-0.4]["Delta_delta"], 6)],
     "r3_g010_s4_frac": round(g01["s4_fraction_of_om3"], 6),
-    "r3_g010_A_crit_10pct": f"{g01['A_crit_int_10pct']:.4e}",
+    "r3_g010_om3_over_om2_A1e3": round(g01["om3_over_om2_int"], 6),
     "primary_findings": ps["n_findings"],
     "tamper_rejected": tp["status"],
 }

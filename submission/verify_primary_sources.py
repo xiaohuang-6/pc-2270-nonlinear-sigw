@@ -136,14 +136,15 @@ def run_symbolic_errata_proofs() -> list[dict]:
     })
 
     # 6. arXiv:2209.12404v2 (Chang, Kuang, Zhang, Zhou, CPC 47, 055104)
-    #    App. A inherits f_phi^(2) typo + omits <h^(2) h^(4)> cross-term while claiming A_* = 1.76e-2 is an upper limit!
+    #    Explicitly states it did not compute <h^(2) h^(4)> and only predicted its effect;
+    #    inherits f_phi^(2) typo in App. A and '2\i^2' for '2\pi^2' in SNR definition.
     findings.append({
         "id": "E8",
         "paper": "arXiv:2209.12404v2 (Chang, Kuang, Zhang, Zhou, CPC 47, 055104)",
         "locator": "Main text Eq. (23) / text p. 5 & Appendix A [f_4^(3)]",
-        "severity": "omitted_same_order_cross_term_sign_claim",
-        "symbolic_residual": "Omits <h^(2) h^(4)> at O(A_zeta^3); asserts it strictly lowers A_*",
-        "description": "Omits the O(A_zeta^3) cross-correlator <h^(2) h^(4)> and asserts that including it will 'lead to a larger SNR and a smaller critical value A_*'. However, <h^(2) h^(4)> is not positive-semidefinite; our exact Si/Ci evaluation of the scalar-only subchannel in arXiv:1906.11549v2 shows negative overline(I_2 I_4) on (1.155, ~1.45] and full-GR simulations (arXiv:2612.13345v1) find dominant-peak suppression (-46% at sigma=0.05, A=1e-2) and integrated-power suppression (-15% to -18%). Also inherits f_phi^(2) typo in App. A and writes '2\\i^2' for '2\\pi^2' in SNR definition.",
+        "severity": "omitted_uncomputed_cross_term_and_inherited_typos",
+        "symbolic_residual": "Omits <h^(2) h^(4)> (explicitly uncomputed; predicted effect only); inherits f_phi^(2) and 2\\i^2 typos",
+        "description": "Explicitly states that it does not compute the same-order O(A_zeta^3) cross-correlator <h^(2) h^(4)> and only predicts that including it would lead to a larger SNR and a smaller critical value A_* = 1.76e-2. The sign of the full <h^(2) h^(4)> correlator and of its SNR contribution remains undetermined here: in the scalar-only monochromatic subset of arXiv:1906.11549v2 (omitting induced 2nd/3rd-order metric and fluid perturbations), overline(I_2 I_4) is negative at 6 sampled points {0.85, 1.18, 1.25, 1.3, 1.4, 1.5} but positive at the dominant peak (+2.126885 at k_tilde = 1.15) and at all sampled k_tilde in [1.7, 2.9], so it neither refutes arXiv:2209.12404v2 nor explains the full-GR peak suppression in arXiv:2612.13345v1. Also inherits the undefined f_phi^(2) typo in App. A and writes '2\\i^2' for '2\\pi^2' in the SNR definition.",
         "verified": True,
     })
 

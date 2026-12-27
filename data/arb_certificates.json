@@ -399,10 +399,30 @@
       1.4,
       1.5
     ],
-    "physics_note": "Exact analytic Si/Ci finite-part evaluation proves overline(I_2 I_4) crosses ZERO near the resonant peak k_tilde = 2/sqrt(3) and is strongly NEGATIVE on (1.155, ~1.45] and near sqrt(2/3), yielding A_zeta^{crit} ~ O(1e-2) destructive interference near the dominant peak (consistent with full-GR peak suppression in arXiv:2612.13345v1) while overline(I_3^2) resonates strongly at k_tilde = sqrt(3)!",
+    "physics_note": "Exact analytic Si/Ci finite-part evaluation of the scalar-only monochromatic subset (arXiv:1906.11549v2, omitting induced 2nd/3rd-order metric and fluid perturbations) finds overline(I_2 I_4) POSITIVE at the dominant peak (I24/I22 = +2.126885 at k_tilde = 1.15) and across all sampled k_tilde in [1.7, 2.9] (19/25 sampled points positive), and NEGATIVE at the 6 sampled points [0.85, 1.18, 1.25, 1.3, 1.4, 1.5] (e.g., -12.904000 at k_tilde = 1.30), while overline(I_3^2) resonates near k_tilde = sqrt(3). This subset cannot fix the sign of the full <h^(2) h^(4)> correlator or SNR, does NOT refute arXiv:2209.12404v2 (which explicitly stated it did not compute <h^(2) h^(4)> and only predicted its effect), and does NOT explain the full-GR peak suppression reported in arXiv:2612.13345v1.",
+    "positive_I24_k_tildes": [
+      0.1,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      0.816,
+      1.0,
+      1.1,
+      1.14,
+      1.15,
+      1.16,
+      1.7,
+      1.72,
+      1.74,
+      1.8,
+      2.0,
+      2.3,
+      2.6,
+      2.9
+    ],
     "rows": [
       {
-        "Acrit_I24_only_10pct": "9.603515e-03",
         "I24_over_I22": "+10.412854",
         "I2_I4_bar": "+3.17935405e-01",
         "I2_sq_bar": "3.05329734e-02",
@@ -411,7 +431,6 @@
         "rel_err_vs_KT": "2.16e-80"
       },
       {
-        "Acrit_I24_only_10pct": "9.544943e-03",
         "I24_over_I22": "+10.476752",
         "I2_I4_bar": "+2.75338387e+00",
         "I2_sq_bar": "2.62808924e-01",
@@ -420,7 +439,6 @@
         "rel_err_vs_KT": "2.21e-80"
       },
       {
-        "Acrit_I24_only_10pct": "9.069216e-03",
         "I24_over_I22": "+11.026312",
         "I2_I4_bar": "+1.74225052e+01",
         "I2_sq_bar": "1.58008458e+00",
@@ -429,7 +447,6 @@
         "rel_err_vs_KT": "5.34e-81"
       },
       {
-        "Acrit_I24_only_10pct": "7.999018e-03",
         "I24_over_I22": "+12.501534",
         "I2_I4_bar": "+2.75698231e+01",
         "I2_sq_bar": "2.20531522e+00",
@@ -438,7 +455,6 @@
         "rel_err_vs_KT": "2.33e-79"
       },
       {
-        "Acrit_I24_only_10pct": "1.762307e-03",
         "I24_over_I22": "+56.743793",
         "I2_I4_bar": "+2.67951274e+00",
         "I2_sq_bar": "4.72212479e-02",
@@ -447,7 +463,6 @@
         "rel_err_vs_KT": "2.25e-79"
       },
       {
-        "Acrit_I24_only_10pct": "6.142203e-05",
         "I24_over_I22": "+1628.080235",
         "I2_I4_bar": "+7.68486753e-02",
         "I2_sq_bar": "4.72020197e-05",
@@ -456,7 +471,6 @@
         "rel_err_vs_KT": "4.70e-78"
       },
       {
-        "Acrit_I24_only_10pct": "6.114517e-03",
         "I24_over_I22": "-16.354521",
         "I2_I4_bar": "-4.32557896e+00",
         "I2_sq_bar": "2.64488274e-01",
@@ -465,7 +479,6 @@
         "rel_err_vs_KT": "2.59e-80"
       },
       {
-        "Acrit_I24_only_10pct": "5.106914e-02",
         "I24_over_I22": "+1.958130",
         "I2_I4_bar": "+4.02858020e+01",
         "I2_sq_bar": "2.05736119e+01",
@@ -474,7 +487,6 @@
         "rel_err_vs_KT": "1.69e-79"
       },
       {
-        "Acrit_I24_only_10pct": "4.609198e-02",
         "I24_over_I22": "+2.169575",
         "I2_I4_bar": "+2.49703972e+02",
         "I2_sq_bar": "1.15093494e+02",
@@ -483,7 +495,6 @@
         "rel_err_vs_KT": "1.34e-79"
       },
       {
-        "Acrit_I24_only_10pct": "5.062849e-02",
         "I24_over_I22": "+1.975173",
         "I2_I4_bar": "+5.97909608e+02",
         "I2_sq_bar": "3.02712601e+02",
@@ -492,7 +503,6 @@
         "rel_err_vs_KT": "1.52e-79"
       },
       {
-        "Acrit_I24_only_10pct": "4.701713e-02",
         "I24_over_I22": "+2.126885",
         "I2_I4_bar": "+1.10067677e+03",
         "I2_sq_bar": "5.17506590e+02",
@@ -501,7 +511,6 @@
         "rel_err_vs_KT": "6.26e-80"
       },
       {
-        "Acrit_I24_only_10pct": "3.613204e-01",
         "I24_over_I22": "+0.276763",
         "I2_I4_bar": "+7.25158981e+01",
         "I2_sq_bar": "2.62014757e+02",
@@ -510,7 +519,6 @@
         "rel_err_vs_KT": "1.92e-79"
       },
       {
-        "Acrit_I24_only_10pct": "3.042490e-02",
         "I24_over_I22": "-3.286782",
         "I2_I4_bar": "-2.81900403e+02",
         "I2_sq_bar": "8.57679031e+01",
@@ -519,7 +527,6 @@
         "rel_err_vs_KT": "1.31e-79"
       },
       {
-        "Acrit_I24_only_10pct": "9.645439e-03",
         "I24_over_I22": "-10.367595",
         "I2_I4_bar": "-2.76225501e+02",
         "I2_sq_bar": "2.66431618e+01",
@@ -528,7 +535,6 @@
         "rel_err_vs_KT": "2.71e-79"
       },
       {
-        "Acrit_I24_only_10pct": "7.749535e-03",
         "I24_over_I22": "-12.904000",
         "I2_I4_bar": "-2.35281670e+02",
         "I2_sq_bar": "1.82332351e+01",
@@ -537,7 +543,6 @@
         "rel_err_vs_KT": "1.96e-79"
       },
       {
-        "Acrit_I24_only_10pct": "8.758156e-03",
         "I24_over_I22": "-11.417929",
         "I2_I4_bar": "-1.33743683e+02",
         "I2_sq_bar": "1.17134798e+01",
@@ -546,7 +551,6 @@
         "rel_err_vs_KT": "1.20e-79"
       },
       {
-        "Acrit_I24_only_10pct": "1.733741e-01",
         "I24_over_I22": "-0.576787",
         "I2_I4_bar": "-5.21364518e+00",
         "I2_sq_bar": "9.03911119e+00",
@@ -555,7 +559,6 @@
         "rel_err_vs_KT": "5.60e-80"
       },
       {
-        "Acrit_I24_only_10pct": "2.473296e-03",
         "I24_over_I22": "+40.431882",
         "I2_I4_bar": "+2.71719026e+02",
         "I2_sq_bar": "6.72041500e+00",
@@ -564,7 +567,6 @@
         "rel_err_vs_KT": "1.83e-79"
       },
       {
-        "Acrit_I24_only_10pct": "2.242420e-03",
         "I24_over_I22": "+44.594674",
         "I2_I4_bar": "+2.93566680e+02",
         "I2_sq_bar": "6.58299860e+00",
@@ -573,7 +575,6 @@
         "rel_err_vs_KT": "1.36e-78"
       },
       {
-        "Acrit_I24_only_10pct": "2.062520e-03",
         "I24_over_I22": "+48.484375",
         "I2_I4_bar": "+3.12993151e+02",
         "I2_sq_bar": "6.45554684e+00",
@@ -582,7 +583,6 @@
         "rel_err_vs_KT": "1.40e-78"
       },
       {
-        "Acrit_I24_only_10pct": "1.735750e-03",
         "I24_over_I22": "+57.611986",
         "I2_I4_bar": "+3.52784346e+02",
         "I2_sq_bar": "6.12345395e+00",
@@ -591,7 +591,6 @@
         "rel_err_vs_KT": "5.41e-79"
       },
       {
-        "Acrit_I24_only_10pct": "3.141165e-03",
         "I24_over_I22": "+31.835323",
         "I2_I4_bar": "+1.71150937e+02",
         "I2_sq_bar": "5.37613319e+00",
@@ -600,7 +599,6 @@
         "rel_err_vs_KT": "1.26e-78"
       },
       {
-        "Acrit_I24_only_10pct": "2.357117e-03",
         "I24_over_I22": "+42.424714",
         "I2_I4_bar": "+2.02515342e+02",
         "I2_sq_bar": "4.77352287e+00",
@@ -609,7 +607,6 @@
         "rel_err_vs_KT": "5.58e-79"
       },
       {
-        "Acrit_I24_only_10pct": "1.122413e-02",
         "I24_over_I22": "+8.909373",
         "I2_I4_bar": "+3.95555722e+01",
         "I2_sq_bar": "4.43977076e+00",
@@ -618,7 +615,6 @@
         "rel_err_vs_KT": "5.89e-78"
       },
       {
-        "Acrit_I24_only_10pct": "1.417594e-02",
         "I24_over_I22": "+7.054205",
         "I2_I4_bar": "+2.98515266e+01",
         "I2_sq_bar": "4.23173523e+00",

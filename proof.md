@@ -4,14 +4,18 @@
 
 Problem **PC-002270** asks to compare linear scalar propagation plus quadratic tensor sourcing against fully nonlinear radiation-fluid and metric evolution during horizon reentry for the same statistically homogeneous ensemble of nonperturbatively generated curvature perturbations from transient ultra-slow-roll (USR) inflation followed by radiation domination ($w = c_s^2 = 1/3$), with growing adiabatic initial conditions and no primordial tensor background. Specifically, one seeks to determine how the late subhorizon gravitational-wave energy spectrum $\Omega_{\mathrm{GW}}(k)$ changes at the dominant peak and high-frequency tail, and to establish quantitative accuracy bounds across a family of USR transition profiles.
 
-This submission is a **partial result**. It does not perform full 3+1D BSSN numerical relativity with inflationary lattice $\delta N$ initial data or the complete metric-sector $\langle h^{(2)} h^{(4)} \rangle$ correlator. Instead, it establishes six independently certified theoretical, algebraic, high-precision, and numerical advances directly addressing PC-002270:
+> **Revision 1 Withdrawal Notice (addressing review comment `8106489340`):**
+> 1. **Linear-scalar-propagation reentry accuracy bounds (`1% / 5% / 10%` columns for USR profiles and widths) are WITHDRAWN.** The sharp-USR (`2.22e-3`) and USR–CR–SR (`8.00e-4`) numbers were simply `0.02 * mu^2` from expanding the shared primordial log map $\zeta = -\mu \ln|1 - \zeta_g/\mu|$ (comparing $\zeta$ vs $\zeta_g$), which both linear and nonlinear reentry share and which says nothing about horizon-reentry evolution. The remaining 3D pseudo-spectral values kept only positive-semidefinite $\langle h^{(3)} h^{(3)} \rangle$ in conformal Newtonian gauge, omitted the same-order $\langle h^{(2)} h^{(4)} \rangle$ cross-correlator, and predict a **positive** integrated change at $A_\zeta = 10^{-2}$ (`+12.9%` to `+20.9%`), **opposite in sign** to the full-GR suppression reported in `arXiv:2612.13345v1` (`-46%` / `-24%` peak; `-15%` to `-18%` integrated).
+> 2. **All claims that the sign of $\overline{I_2 I_4}$ refutes `arXiv:2209.12404v2` or explains full-GR peak suppression in `arXiv:2612.13345v1` are WITHDRAWN.** In our own certified table, $\overline{I_2 I_4}/\overline{I_2^2}$ is **positive** at the dominant peak (`+2.126885` at $\tilde{k} = 1.15$, `+0.276763` at $\tilde{k} = 1.16$) and across all sampled $\tilde{k} \in [1.7, 2.9]$ (19/25 sampled points positive; only 6 sampled points $\{0.85, 1.18, 1.25, 1.3, 1.4, 1.5\}$ are negative). A few points of a scalar-only monochromatic subset cannot determine the sign of the full $\langle h^{(2)} h^{(4)} \rangle$ correlator or of the SNR, and `arXiv:2209.12404v2` explicitly states that it did not compute $\langle h^{(2)} h^{(4)} \rangle$ and only predicted its effect.
+
+This submission is a **partial result**. It does not perform full 3+1D BSSN numerical relativity with inflationary lattice $\delta N$ initial data, does not compute the complete metric-sector $\langle h^{(2)} h^{(4)} \rangle$ correlator, and does **not** establish accuracy bounds for linear scalar propagation during horizon reentry. Instead, it establishes six independently certified theoretical, algebraic, high-precision, and numerical advances (with Revision-1 withdrawals above explicitly separated):
 
 1. **First-principles SymPy GR derivation** of 0th-, 1st-, and 2nd-order Einstein and radiation-fluid equations in conformal Newtonian gauge (`submission/derive_newtonian_2nd_order.py`).
 2. **Collinear acoustic-resonance secular growth of $\Psi^{(2)}$ in radiation domination**, refining the naive subhorizon $a^{-2}$ scaling statement in arXiv:2307.13633v2 and arXiv:2604.03628v2 with an exact universal analytic slope $9\sqrt{3} \approx 15.58845727$ verified to ratio `1.000706` via Green's-function integration and directly observed in 3D pseudo-spectral evolution.
 3. **Outward-rounded `python-flint` Arb/ACB certifications** of the Kohri–Terada kernel $I_{\mathrm{RD}}$, the Inomata–Terada Newtonian–TT gauge cancellation identity (all 7 test triples contain 0), all 12 entries of Kohri & Terada Table I $Q(n_s)$, and the exact Harada–Yoo–Kohri (HYK) superhorizon non-Gaussian correlator (`submission/arb_sigw_kernels.py`).
-4. **Exact 80-digit analytic $\mathrm{Si}/\mathrm{Ci}$ evaluation of Yuan–Chen–Huang (arXiv:1906.11549v2) monochromatic kernels $I_2, I_3, I_4$**, agreeing with Kohri & Terada to `2.183e-77` and proving that the scalar-only $\langle h^{(2)} h^{(4)} \rangle$ cross-term $\overline{I_2 I_4}$ turns strongly negative just above the $2/\sqrt{3}$ peak ($\overline{I_2 I_4}/\overline{I_2^2} = -12.904$ at $\tilde{k} = 1.30$), overturning the sign assertion in arXiv:2209.12404v2 and explaining full-GR peak suppression reported in arXiv:2612.13345v1.
-5. **Two zero-dependency ISO C++17 nonlinear horizon-reentry PDE solvers**: (a) an FLRW-factored exact-GR 1D Misner–Sharp solver (`submission/misner_sharp_1d.cpp`) benchmarked against Table I of arXiv:2512.21151, and (b) a 3D periodic pseudo-spectral 2nd-order scalar + 4-channel 3rd-order tensor solver (`submission/reentry_3d_spectral.cpp`) across Gaussian widths $\sigma_\zeta \in \{0.05, 0.10, 0.20, 0.30\}$, amplitudes $A_\zeta \in \{10^{-6}, 10^{-3}, 10^{-2}\}$, and USR logarithmic maps $\mu \in \{\infty, 2, 1, 1/3, 0.2\}$.
-6. **Ten verified primary-source errata and methodological findings (`E1`–`E10`)** across eight open-access arXiv papers (`submission/verify_primary_sources.py`), with 14/14 literal LaTeX substring checks confirmed locally against downloaded primary sources.
+4. **Exact 80-digit analytic $\mathrm{Si}/\mathrm{Ci}$ evaluation of Yuan–Chen–Huang (arXiv:1906.11549v2) scalar-only monochromatic kernels $I_2, I_3, I_4$**, agreeing with Kohri & Terada to `2.183e-77`. The scalar-only cross-term $\overline{I_2 I_4}$ has **mixed sign**: it is **positive** at the dominant peak ($\overline{I_2 I_4}/\overline{I_2^2} = +2.126885$ at $\tilde{k} = 1.15$) and across all sampled $\tilde{k} \in [1.7, 2.9]$ (19/25 sampled points positive), and **negative** at the 6 sampled points $\{0.85, 1.18, 1.25, 1.3, 1.4, 1.5\}$ (e.g., $-12.904000$ at $\tilde{k} = 1.30$). It does **not** determine the sign of full $\langle h^{(2)} h^{(4)} \rangle$ or SNR, does **not** refute arXiv:2209.12404v2, and does **not** explain full-GR peak suppression in arXiv:2612.13345v1.
+5. **Two zero-dependency ISO C++17 nonlinear horizon-reentry PDE solvers**: (a) an FLRW-factored exact-GR 1D Misner–Sharp solver (`submission/misner_sharp_1d.cpp`) benchmarked against Table I of arXiv:2512.21151, and (b) a 3D periodic pseudo-spectral 2nd-order scalar + 4-channel $\langle h^{(3)} h^{(3)} \rangle$-only tensor solver (`submission/reentry_3d_spectral.cpp`, omitting $\langle h^{(2)} h^{(4)} \rangle$) across Gaussian widths $\sigma_\zeta \in \{0.05, 0.10, 0.20, 0.30\}$, amplitudes $A_\zeta \in \{10^{-6}, 10^{-3}, 10^{-2}\}$, and USR logarithmic maps $\mu \in \{\infty, 2, 1, 1/3, 0.2\}$.
+6. **Ten verified primary-source notes and errata (`E1`–`E10`)** across eight open-access arXiv papers (`submission/verify_primary_sources.py`), with 14/14 literal LaTeX substring checks confirmed locally against downloaded primary sources (`E8` revised in Revision 1 to reflect that arXiv:2209.12404v2 explicitly noted it did not compute $\langle h^{(2)} h^{(4)} \rangle$ and only predicted its effect).
 
 ---
 
@@ -71,15 +75,16 @@ Composite 64-point Gauss–Legendre integration split at the logarithmic resonan
 Following Yuan, Chen, and Huang (arXiv:1906.11549v2), we decompose $s f_i(\sqrt{3}s)$ ($i = 2, 3, 4$) into finite Fourier–Laurent sums of `13`, `30`, and `50` terms respectively, integrate analytically via exact IBP/Mellin reduction in terms of $\mathrm{Si}$ and $\mathrm{Ci}$, and verify symbolically and numerically at 80 digits that all negative powers of $\epsilon$ and $\ln\epsilon$ cancel to $< 10^{-35}$.
 
 - Cross-check against exact Kohri–Terada $\overline{I_{\mathrm{KT}}^2}$: `max |I_2^2 - 4 I_KT^2| / (4 I_KT^2) = 2.183e-77`.
-- Exact sign reversal of the scalar-only $\langle h^{(2)} h^{(4)} \rangle$ kernel $\overline{I_2 I_4}$: strictly negative on $\tilde{k} \in \{0.85, 1.18, 1.25, 1.3, 1.4, 1.5\}$.
-  - At $\tilde{k} = 1.15$ (just below resonant peak $2/\sqrt{3} \approx 1.1547$): $\overline{I_2 I_4}/\overline{I_2^2} = +2.126885$ ($A_{\mathrm{crit}}^{10\%} = 4.702\times 10^{-2}$).
-  - At $\tilde{k} = 1.16$: drops to $+0.276763$.
-  - At $\tilde{k} = 1.25$: $\overline{I_2 I_4}/\overline{I_2^2} = -10.367595$ ($A_{\mathrm{crit}}^{10\%} = 9.645\times 10^{-3}$).
-  - At $\tilde{k} = 1.30$: $\overline{I_2 I_4}/\overline{I_2^2} = -12.904000$ ($A_{\mathrm{crit}}^{10\%} = 7.750\times 10^{-3}$).
-  - At $\tilde{k} = 1.72$ (near 3rd harmonic $\sqrt{3} \approx 1.7321$): $\overline{I_3^2} = 2.0979\times 10^4$, $\overline{I_2 I_4}/\overline{I_2^2} = +44.594674$ ($A_{\mathrm{crit}}^{10\%} = 2.242\times 10^{-3}$).
+- **Mixed sign of the scalar-only monochromatic cross-term $\overline{I_2 I_4}$** (25 sampled $\tilde{k}$ points in `data/arb_certificates.json`): **19/25 sampled points are positive** and **6/25 are negative** ($\tilde{k} \in \{0.85, 1.18, 1.25, 1.3, 1.4, 1.5\}$).
+  - At $\tilde{k} = 1.15$ (dominant resonant peak, just below $2/\sqrt{3} \approx 1.1547$): $\overline{I_2 I_4}/\overline{I_2^2} = +2.126885$ (**positive**).
+  - At $\tilde{k} = 1.16$: $\overline{I_2 I_4}/\overline{I_2^2} = +0.276763$ (**positive**).
+  - At $\tilde{k} = 1.25$: $\overline{I_2 I_4}/\overline{I_2^2} = -10.367595$ (**negative**).
+  - At $\tilde{k} = 1.30$: $\overline{I_2 I_4}/\overline{I_2^2} = -12.904000$ (**negative**).
+  - Across all sampled points from $\tilde{k} = 1.7$ to $2.9$ (including $\tilde{k} = 1.72$ near the 3rd harmonic $\sqrt{3} \approx 1.7321$, where $\overline{I_3^2} = 2.0979\times 10^4$): $\overline{I_2 I_4}/\overline{I_2^2}$ is **positive** (from $+7.054205$ at $\tilde{k} = 2.9$ to $+57.611986$ at $\tilde{k} = 1.8$; $+44.594674$ at $\tilde{k} = 1.72$).
+  - Across all sampled points in $[0.1, 0.816]$ and $[1.0, 1.16]$: **positive** (negative only at $\tilde{k} = 0.85$, $-16.354521$, within that lower band).
 - Note on normalization: arXiv:1906.11549v2 Eq. (`ogw`) writes $A^2/(192\tilde{k}^2)$ instead of the exact Kohri–Terada equivalent $A^2/(384\tilde{k}^2)$ (ratio $2$, Erratum `E6`).
 
-This sign reversal refutes the claim in arXiv:2209.12404v2 that $\langle h^{(2)} h^{(4)} \rangle$ strictly increases the SNR and lowers $A_* = 1.76\times 10^{-2}$ (Erratum `E8`), and provides an analytic mechanism matching the dominant-peak suppression ($-46\%$ for $\sigma_\zeta=0.05$, $-24\%$ for $\sigma_\zeta=0.30$ at $A_\zeta = 10^{-2}$) and integrated-power suppression ($-15\%$ to $-18\%$) reported in full-GR simulations (arXiv:2612.13345v1).
+**Revision 1 scope note (withdrawn claims):** Earlier text claimed that the sign of $\overline{I_2 I_4}$ refutes arXiv:2209.12404v2 and explains the full-GR peak suppression in arXiv:2612.13345v1. **Those claims are withdrawn.** First, our own table shows $\overline{I_2 I_4}/\overline{I_2^2}$ is **positive** at the dominant peak (`+2.13` at $\tilde{k} = 1.15$) and across $\tilde{k} \in [1.7, 2.9]$. Second, evaluating a few points of a scalar-only monochromatic subset (omitting all induced second- and third-order metric and fluid perturbations) cannot determine the sign of the full $\langle h^{(2)} h^{(4)} \rangle$ correlator or of the signal-to-noise ratio. Third, arXiv:2209.12404v2 explicitly stated that it did not compute $\langle h^{(2)} h^{(4)} \rangle$ and only predicted its effect.
 
 ---
 
@@ -143,18 +148,20 @@ The Hamiltonian constraint residual decreases by $\sim 5.0\text{--}5.3\times$ fr
 
 `submission/reentry_3d_spectral.cpp` evolves the linear field $\Phi^{(1)}$ alongside the full 2nd-order scalar/vector/tensor system ($\Psi^{(2)}, \Phi^{(2)}, V_i^{(2)}, h_{ij}^{(2)}$) and all four 3rd-order tensor source channels $S_{lm,1\dots4}^{(3)}$ (`data/reentry_3d_results.json`, single realization `seed = 227001`, $k_\star = 4.0$, 2/3-dealiasing cutoff $k_{\mathrm{dealias}} = 10.67 = 2.67 k_\star$):
 
-| Run Label | $\zeta_{\mathrm{rms}}$ | $k_{\mathrm{pk},2}/k_\star$ | $\Omega_{2,\mathrm{int}}$ | $\Omega_{3,\mathrm{int}}/\Omega_{2,\mathrm{int}}$ | $S_1 / S_2 / S_3 / S_4$ | $A_{\mathrm{crit}}^{10\%}$ | $R_\Psi/A_\zeta$ ($\xi=0.08 \to 20$) |
-|---|---:|---:|---:|---:|---|---:|---|
-| `gauss_s005_A1e-3` | `0.03127` | `1.038` | `3.149e-7` | `1.290e-2` | `0.238 / 0.130 / 0.074 / 1.030` | `7.750e-3` | `6.30 -> 3327.6` (`528x`) |
-| `gauss_s010_A1e-3` | `0.03166` | `1.118` | `2.962e-7` | `1.512e-2` | `0.263 / 0.116 / 0.129 / 0.994` | `6.614e-3` | `5.35 -> 2690.4` (`502x`) |
-| `gauss_s020_A1e-3` | `0.03023` | `1.118` | `1.981e-7` | `1.758e-2` | `0.352 / 0.117 / 0.203 / 0.966` | `5.688e-3` | `4.08 -> 903.2` (`221x`) |
-| `gauss_s030_A1e-3` | `0.02982` | `1.118` | `1.532e-7` | `2.086e-2` | `0.377 / 0.135 / 0.200 / 0.955` | `4.794e-3` | `3.31 -> 289.1` (`87x`) |
-| `gauss_s005_A1e-6` | `0.00099` | `1.038` | `3.149e-13` | `1.290e-5` | `0.238 / 0.130 / 0.074 / 1.030` | `7.750e-3` | `6.30 -> 3327.6` (`528x`) |
-| `gauss_s005_A1e-2` | `0.09889` | `1.038` | `3.149e-5` | `1.290e-1` | `0.238 / 0.130 / 0.074 / 1.030` | `7.750e-3` | `6.30 -> 3327.6` (`528x`) |
-| `usr_mu20_s010_A1e-3` | `0.03168` | `1.118` | `2.969e-7` | `1.533e-2` | `0.262 / 0.114 / 0.128 / 0.994` | `6.525e-3` | `5.37 -> 2708.8` (`504x`) |
-| `usr_mu10_s010_A1e-3` | `0.03172` | `1.118` | `2.983e-7` | `1.564e-2` | `0.262 / 0.113 / 0.127 / 0.995` | `6.396e-3` | `5.41 -> 2720.9` (`503x`) |
-| `usr_mu033_s010_A1e-3` | `0.03211` | `1.118` | `3.123e-7` | `1.813e-2` | `0.261 / 0.103 / 0.118 / 0.996` | `5.516e-3` | `5.80 -> 2709.2` (`467x`) |
-| `usr_mu020_s010_A1e-3` | `0.03293` | `1.118` | `3.435e-7` | `2.388e-2` | `0.265 / 0.089 / 0.104 / 0.994` | `4.188e-3` | `6.75 -> 2634.2` (`390x`) |
+| Run Label | $\zeta_{\mathrm{rms}}$ | $k_{\mathrm{pk},2}/k_\star$ | $\Omega_{2,\mathrm{int}}$ | $\Omega_{3,\mathrm{int}}/\Omega_{2,\mathrm{int}}$ ($\langle h^{(3)} h^{(3)}\rangle$ only) | $S_1 / S_2 / S_3 / S_4$ | $R_\Psi/A_\zeta$ ($\xi=0.08 \to 20$) |
+|---|---:|---:|---:|---:|---|---|
+| `gauss_s005_A1e-3` | `0.03127` | `1.038` | `3.149e-7` | `+1.290e-2` | `0.238 / 0.130 / 0.074 / 1.030` | `6.30 -> 3327.6` (`528x`) |
+| `gauss_s010_A1e-3` | `0.03166` | `1.118` | `2.962e-7` | `+1.512e-2` | `0.263 / 0.116 / 0.129 / 0.994` | `5.35 -> 2690.4` (`502x`) |
+| `gauss_s020_A1e-3` | `0.03023` | `1.118` | `1.981e-7` | `+1.758e-2` | `0.352 / 0.117 / 0.203 / 0.966` | `4.08 -> 903.2` (`221x`) |
+| `gauss_s030_A1e-3` | `0.02982` | `1.118` | `1.532e-7` | `+2.086e-2` | `0.377 / 0.135 / 0.200 / 0.955` | `3.31 -> 289.1` (`87x`) |
+| `gauss_s005_A1e-6` | `0.00099` | `1.038` | `3.149e-13` | `+1.290e-5` | `0.238 / 0.130 / 0.074 / 1.030` | `6.30 -> 3327.6` (`528x`) |
+| `gauss_s005_A1e-2` | `0.09889` | `1.038` | `3.149e-5` | `+1.290e-1` | `0.238 / 0.130 / 0.074 / 1.030` | `6.30 -> 3327.6` (`528x`) |
+| `usr_mu20_s010_A1e-3` | `0.03168` | `1.118` | `2.969e-7` | `+1.533e-2` | `0.262 / 0.114 / 0.128 / 0.994` | `5.37 -> 2708.8` (`504x`) |
+| `usr_mu10_s010_A1e-3` | `0.03172` | `1.118` | `2.983e-7` | `+1.564e-2` | `0.262 / 0.113 / 0.127 / 0.995` | `5.41 -> 2720.9` (`503x`) |
+| `usr_mu033_s010_A1e-3` | `0.03211` | `1.118` | `3.123e-7` | `+1.813e-2` | `0.261 / 0.103 / 0.118 / 0.996` | `5.80 -> 2709.2` (`467x`) |
+| `usr_mu020_s010_A1e-3` | `0.03293` | `1.118` | `3.435e-7` | `+2.388e-2` | `0.265 / 0.089 / 0.104 / 0.994` | `6.75 -> 2634.2` (`390x`) |
+
+*Note (Revision 1):* The previous $A_{\mathrm{crit}}^{10\%}$ column has been removed from this table because $\Omega_{3,\mathrm{int}}/\Omega_{2,\mathrm{int}}$ keeps only the positive-semidefinite $\langle h^{(3)} h^{(3)} \rangle$ term in conformal Newtonian gauge and omits the same-order $\langle h^{(2)} h^{(4)} \rangle$ cross-term. It yields a strictly **positive** shift at $A_\zeta = 10^{-2}$ (`+12.9%` to `+20.9%`), opposite in sign to the full-GR suppression in arXiv:2612.13345v1, and therefore is **not** a reentry accuracy bound.
 
 Key verified numerical findings:
 - **Exact perturbative scaling:** Across four decades in $A_\zeta$ (`1e-6 -> 1e-3 -> 1e-2` at $\sigma_\zeta = 0.05$), $\Omega_{2,\mathrm{int}} / A_\zeta^2$ and $\Omega_{3,\mathrm{int}} / A_\zeta^3$ agree to machine precision (`1.0000000000000000`, `0.9999999999999999`).
@@ -164,19 +171,31 @@ Key verified numerical findings:
 
 ---
 
-## 7. Quantitative Accuracy Boundary Map Across USR Profiles and Widths
+## 7. Withdrawn Linear-Reentry Accuracy Bounds and Diagnostic Decomposition
 
-Synthesizing `data/arb_certificates.json`, `data/misner_sharp_1d_results.json`, and `data/reentry_3d_results.json` via `submission/usr_accuracy_map.py` (`data/usr_accuracy_map.json`) yields explicit 1%, 5%, and 10% validity bounds for linear scalar propagation across the USR transition profiles of arXiv:2604.03628v2 Table I plus sharp USR:
+**WITHDRAWN (Revision 1):** The previously reported `1% / 5% / 10%` accuracy bounds for linear scalar propagation during horizon reentry across USR profiles and spectral widths are **explicitly withdrawn** and replaced in `data/usr_accuracy_map.json` by `linear_reentry_accuracy_bounds_status = "WITHDRAWN"`:
 
-| USR Profile | $\eta_{H,\mathrm{III}}$ | $\mu$ | $f_{\mathrm{NL}}$ | HYK $L^2$ finite? | $A_\zeta^{\mathrm{NG},10\%}$ | $A_\zeta^{\mathrm{dyn},10\%}$ (3D) | Linear-accurate $A_\zeta$ (1% / 5% / 10%) |
-|---|---:|---:|---:|---|---:|---:|---|
-| `Gaussian_limit` | `0.0` | $\infty$ | `0.000` | Yes | $\infty$ | `6.614e-3` | `6.61e-4 / 3.31e-3 / 6.61e-3` |
-| `Case_I..III_2604` | `-0.5` | `2.000` | `0.417` | Yes | `8.000e-2` | `6.525e-3` | `6.52e-4 / 3.26e-3 / 6.52e-3` |
-| `Intermediate_USR` | `-1.5` | `0.667` | `1.250` | **No** | `8.889e-3` | `6.614e-3` | `6.61e-4 / 3.31e-3 / 6.61e-3` |
-| `Sharp_USR_exact` | `-3.0` | `0.333` | `2.500` | **No** | `2.222e-3` | `5.516e-3` | `2.22e-4 / 1.11e-3 / 2.22e-3` |
-| `Large_NG_USR_CR_SR_2604` | `-5.0` | `0.200` | `4.167` | **No** | `8.000e-4` | `4.188e-3` | `8.00e-5 / 4.00e-4 / 8.00e-4` |
+1. **Why the sharp-USR (`2.22e-3`) and USR–CR–SR (`8.00e-4`) numbers were not reentry bounds:** They equaled $0.02\,\mu^2$, coming solely from expanding the primordial logarithmic map $\zeta = -\mu \ln|1 - \zeta_g/\mu|$ ($\mathrm{Var}(\zeta)/A_\zeta - 1 = \frac{5}{2} A_\zeta/\mu^2 \implies \mathrm{Var}(\zeta)^2$ shifts by $\approx 5 A_\zeta/\mu^2$). Both linear-scalar reentry and nonlinear reentry share this same primordial map, so $0.02\,\mu^2$ measures departure of $\zeta$ from $\zeta_g$ and says **nothing** about horizon-reentry evolution.
+2. **Why the remaining 3D pseudo-spectral numbers were not reentry bounds:** They came solely from the positive-semidefinite $\langle h^{(3)} h^{(3)} \rangle$ term in conformal Newtonian gauge while omitting the same-$O(A_\zeta^3)$ cross-correlator $\langle h^{(2)} h^{(4)} \rangle$ (and third-order gauge transformations). Consequently, extrapolating $\langle h^{(3)} h^{(3)} \rangle$ alone predicts a strictly **positive** integrated change at $A_\zeta = 10^{-2}$, **opposite in sign** to the full-GR suppression reported in arXiv:2612.13345v1.
 
-Additionally, extrapolating the empirical 3D collinear secular-growth factor $c_{\mathrm{3D}} = R_\Psi/(A_\zeta \xi_f) = 134.52$ (at $\sigma_\zeta = 0.10, \xi_f = 20$) to the full-GR simulation end time $k_\star \eta_f = 40\pi$ (arXiv:2612.13345v1) shows that Newtonian-gauge $\langle(\Psi^{(2)})^2\rangle$ reaches $10\%$ of $\langle(\Phi^{(1)})^2\rangle$ by $A_\zeta \approx 5.92\times 10^{-6}$ (`1%` by $5.92\times 10^{-7}$), flagging a sharp breakdown of naive Newtonian-gauge perturbative scalar propagation long before PBH-relevant amplitudes $A_\zeta \sim 10^{-2}$. (For `Intermediate_USR`, where no separate $\mu = 2/3$ 3D run was performed, `A_zeta_dyn_10pct_3d` conservatively uses the Gaussian $\sigma_\zeta = 0.10$ value.)
+| USR Profile | $\eta_{H,\mathrm{III}}$ | $\mu$ | $f_{\mathrm{NL}}$ | HYK $L^2$ finite? | Linear-reentry `1%/5%/10%` bound | Primordial $0.02\mu^2$ *(not a reentry bound)* | 3D $\langle h^{(3)}h^{(3)}\rangle$-only $\Omega_3/\Omega_2$ at $A_\zeta=10^{-3}$ *(not a bound)* |
+|---|---:|---:|---:|---|---|---|---|
+| `Gaussian_limit` | `0.0` | $\infty$ | `0.000` | Yes | **WITHDRAWN** | $\infty$ | `+1.512e-2` |
+| `Case_I..III_2604` | `-0.5` | `2.000` | `0.417` | Yes | **WITHDRAWN** | `8.000e-2` | `+1.533e-2` |
+| `Intermediate_USR` | `-1.5` | `0.667` | `1.250` | **No** | **WITHDRAWN** | `8.889e-3` | `N/A` (not run) |
+| `Sharp_USR_exact` | `-3.0` | `0.333` | `2.500` | **No** | **WITHDRAWN** | `2.222e-3` | `+1.813e-2` |
+| `Large_NG_USR_CR_SR_2604` | `-5.0` | `0.200` | `4.167` | **No** | **WITHDRAWN** | `8.000e-4` | `+2.388e-2` |
+
+**Width-scan sign comparison at $A_\zeta = 10^{-2}$ (demonstrating why $\langle h^{(3)} h^{(3)} \rangle$ alone is insufficient):**
+
+| $\sigma_\zeta$ | $\langle h^{(3)} h^{(3)}\rangle$-only $\Omega_3/\Omega_2$ ($A_\zeta=10^{-3}$) | Extrapolated $\langle h^{(3)} h^{(3)}\rangle$-only shift ($A_\zeta=10^{-2}$) | Published full-GR NR peak change (`2612.13345v1`, $A_\zeta=10^{-2}$) | Sign comparison |
+|---:|---:|---:|---:|---|
+| `0.05` | `+1.290e-2` | `+12.9%` | `-46%` (integrated `-15%` to `-18%`) | **OPPOSITE** |
+| `0.10` | `+1.512e-2` | `+15.1%` | — | N/A |
+| `0.20` | `+1.758e-2` | `+17.6%` | — | N/A |
+| `0.30` | `+2.086e-2` | `+20.9%` | `-24%` (integrated `-15%` to `-18%`) | **OPPOSITE** |
+
+Separately, extrapolating the empirical 3D collinear secular-growth factor $c_{\mathrm{3D}} = R_\Psi/(A_\zeta \xi_f) = 134.52$ (at $\sigma_\zeta = 0.10, \xi_f = 20$) to $k_\star \eta_f = 40\pi$ gives $R_\Psi = 0.10$ at $A_\zeta \approx 5.92\times 10^{-6}$ (`0.01` at $5.92\times 10^{-7}$). This is strictly a **conformal-Newtonian-gauge perturbation-theory diagnostic** comparing $\Psi^{(2)}$ against $\Phi^{(1)}$, **not** a gauge-invariant bound on $\Omega_{\mathrm{GW}}$ or on full-GR horizon reentry.
 
 ---
 
@@ -193,7 +212,7 @@ Additionally, extrapolating the empirical 3D collinear secular-growth factor $c_
 | `E5` | `1912.00785v3` (Inomata & Terada, PRD 101, 023523) | Eq. (2.11) & App. B.1 Eq. (B.4) | Substantive + appendix typos | Eq. (2.11) [`gw_TT.tex` l. 179] omits $x$ on $-3\sqrt{3}$ in $T_\sigma(x)$, giving $f_{\rm TT}(1,1,0.01)=-1.764\times 10^9$ vs $0.9999833$. Eq. (B.4) omits $u$ and doubles symmetric terms via `+(u<->v)`. |
 | `E6` | `1906.11549v2` (Yuan, Chen, Huang, PRD 100, 081301) | Eqs. (`omiga`), (`ogw`) | Factor $2\times$ + omitted terms | `1/12` vs `1/24` and `1/192` vs exact KT `1/384` (ratio `2`); also omits induced 2nd-order perturbations. |
 | `E7` | `2106.01641v3` (Zhou, Zhang, Zhu, Chang) | App. B $S_\phi^{(2)}$ [l. 702–703] | Substantive algebraic error | Swaps $\bar u \leftrightarrow \bar v$ in linear $y, y^2$ terms (residual `2*ub**2 - 2*vb**2`); plus undefined `f_phi^(2)`, Eq. (664) derivative typos, $y$ vs $\bar y$ in $I_h^{(2)}, I_V^{(2)}$, unsymmetrized $S_3^{(3)}$, `\text{ks}` typo. |
-| `E8` | `2209.12404v2` (Chang et al., CPC 47, 055104) | Eq. (23) / p. 5 & App. A | Omitted cross-term sign claim | Omits $\langle h^{(2)}h^{(4)}\rangle$ at $O(A_\zeta^3)$ yet asserts it strictly lowers $A_*=1.76\times 10^{-2}$; inherits `f_phi^(2)` and `2\i^2` typos. |
+| `E8` | `2209.12404v2` (Chang et al., CPC 47, 055104) | Eq. (23) / p. 5 & App. A | Uncomputed cross-term + typos | Explicitly states $\langle h^{(2)}h^{(4)}\rangle$ was **not** computed and only predicts it would increase SNR and lower $A_*=1.76\times 10^{-2}$ (sign of full $\langle h^{(2)}h^{(4)}\rangle$ and SNR undetermined here; scalar-only subset is positive at dominant peak `+2.13` and on `1.7–2.9`, negative at 6 sampled points); inherits `f_phi^(2)` and `2\i^2` typos. |
 | `E9` | `2603.05191v2` (Zhao et al.) | Eqs. (2.1), (2.7)–(2.8), (2.12) | Factor $4\times$ + omitted term | Drops overall `1/4` from $(1/2)^2 P_h^{(2)} + (1/6)^2 P_h^{(3)}$; omits $\langle h^{(2)}h^{(4)}\rangle$; conflates $P_\zeta$ and $\mathcal{P}_\zeta$. |
 | `E10` | `2307.13633v2` & `2604.03628v2` | App. (A.19)–(A.20); Sec. III.B | Subhorizon scaling caveat + typo | Naive $\Psi^{(2)} \sim a^{-2}$ fails at collinear resonance $\bar u+\bar v=1$ ($\Psi^{(2)} \sim (p\eta)^{-1}$); literal `-1/(1 H)` typo in `2307.13633v2` Eq. (A.20). |
 
@@ -202,8 +221,8 @@ Additionally, extrapolating the empirical 3D collinear secular-growth factor $c_
 ## 9. Limitations and Open Gap to Full Resolution
 
 To keep claims strictly honest, this work is classified as a **partial result**. A complete resolution of PC-002270 still requires:
-1. Full 3+1D BSSN numerical relativity evolutions coupled directly to lattice inflationary $\delta N$ non-Gaussian initial realizations across all USR transition classes ($\eta_{H,\mathrm{III}} \in [-5, -0.5]$), extending arXiv:2612.13345v1 beyond Gaussian lognormal inputs.
-2. Complete analytic or numerical evaluation of the full $O(A_\zeta^3)$ cross-correlator $\langle h^{(2)} h^{(4)} \rangle$ including all induced second- and third-order metric and fluid perturbations (not only the scalar-only subchannel of arXiv:1906.11549v2).
+1. Full 3+1D BSSN numerical relativity evolutions coupled directly to lattice inflationary $\delta N$ non-Gaussian initial realizations across all USR transition classes ($\eta_{H,\mathrm{III}} \in [-5, -0.5]$), extending arXiv:2612.13345v1 beyond Gaussian lognormal inputs — required before setting quantitative USR/width accuracy bounds for linear scalar propagation during horizon reentry (which are **withdrawn** in Revision 1).
+2. Complete analytic or numerical evaluation of the full $O(A_\zeta^3)$ cross-correlator $\langle h^{(2)} h^{(4)} \rangle$ including all induced second- and third-order metric and fluid perturbations (not only the scalar-only monochromatic subchannel of arXiv:1906.11549v2, which is positive at the dominant peak and on $\tilde{k} \in [1.7, 2.9]$ and cannot fix the sign of full $\langle h^{(2)} h^{(4)} \rangle$ or SNR).
 3. Regularization of the exact HYK non-Gaussian tail for $\mu \le 3/4$ using full stochastic-inflation / excursion-set probability distributions rather than unregularized local logarithmic maps.
 
 ## 10. Verification

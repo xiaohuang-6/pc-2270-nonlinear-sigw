@@ -528,6 +528,7 @@ def certify_yuan_1906():
     ]
     rows = []
     max_kt_rel = mp.mpf(0)
+    pos_I24_kts = []
     neg_I24_kts = []
     for kt in kt_grid:
         (s2, c2), (s3, c3), (s4, c4) = _YUAN_EVALUATOR(kt)
@@ -545,6 +546,8 @@ def certify_yuan_1906():
         ratio_24_22 = I24 / I22
         if I24 < 0:
             neg_I24_kts.append(kt)
+        else:
+            pos_I24_kts.append(kt)
         rows.append({
             "k_tilde": kt,
             "I2_sq_bar": f"{float(I22):.8e}",
@@ -552,17 +555,27 @@ def certify_yuan_1906():
             "I2_I4_bar": f"{float(I24):+.8e}",
             "I24_over_I22": f"{float(ratio_24_22):+.6f}",
             "rel_err_vs_KT": f"{float(rel):.2e}",
-            "Acrit_I24_only_10pct": f"{float(0.1 / abs(ratio_24_22)):.6e}" if ratio_24_22 != 0 else "inf",
         })
-    # Check exact sign reversal crossing near kt = 2/sqrt(3) ~ 1.1547!
-    # Also compute exact 2-term integral comparison on M_1(kt) * (I2^2 + A * I2*I4) for A = 0.01!
     # Note: 1906.11549v2 Eq. (403) has 1/192 instead of exact 1/384!
+    # This scalar-only monochromatic subset omits induced 2nd/3rd-order metric/fluid perturbations
+    # and cannot determine the sign of the full <h^(2) h^(4)> correlator or SNR.
     return {
         "decomposed_term_counts_f2_f3_f4": nterms,
         "max_I2_sq_rel_err_vs_KT": f"{float(max_kt_rel):.3e}",
+        "positive_I24_k_tildes": pos_I24_kts,
         "negative_I24_k_tildes": neg_I24_kts,
         "rows": rows,
-        "physics_note": "Exact analytic Si/Ci finite-part evaluation proves overline(I_2 I_4) crosses ZERO near the resonant peak k_tilde = 2/sqrt(3) and is strongly NEGATIVE on (1.155, ~1.45] and near sqrt(2/3), yielding A_zeta^{crit} ~ O(1e-2) destructive interference near the dominant peak (consistent with full-GR peak suppression in arXiv:2612.13345v1) while overline(I_3^2) resonates strongly at k_tilde = sqrt(3)!",
+        "physics_note": (
+            "Exact analytic Si/Ci finite-part evaluation of the scalar-only monochromatic subset "
+            "(arXiv:1906.11549v2, omitting induced 2nd/3rd-order metric and fluid perturbations) "
+            "finds overline(I_2 I_4) POSITIVE at the dominant peak (I24/I22 = +2.126885 at k_tilde = 1.15) "
+            "and across all sampled k_tilde in [1.7, 2.9] (19/25 sampled points positive), and NEGATIVE "
+            "at the 6 sampled points [0.85, 1.18, 1.25, 1.3, 1.4, 1.5] (e.g., -12.904000 at k_tilde = 1.30), "
+            "while overline(I_3^2) resonates near k_tilde = sqrt(3). This subset cannot fix the sign of "
+            "the full <h^(2) h^(4)> correlator or SNR, does NOT refute arXiv:2209.12404v2 (which explicitly "
+            "stated it did not compute <h^(2) h^(4)> and only predicted its effect), and does NOT explain "
+            "the full-GR peak suppression reported in arXiv:2612.13345v1."
+        ),
     }
 
 
@@ -808,7 +821,7 @@ def main():
 
     print("3/4 Exact analytic Si/Ci evaluation of Yuan-Chen-Huang (1906.11549v2) I_2, I_3, I_4...")
     yuan = certify_yuan_1906()
-    print(f"    max |I2^2 - 4*I_KT^2|/4*I_KT^2 = {yuan['max_I2_sq_rel_err_vs_KT']}, neg I2*I4 k_tildes = {yuan['negative_I24_k_tildes']}")
+    print(f"    max |I2^2 - 4*I_KT^2|/4*I_KT^2 = {yuan['max_I2_sq_rel_err_vs_KT']}, pos I2*I4 count = {len(yuan['positive_I24_k_tildes'])}, neg I2*I4 k_tildes = {yuan['negative_I24_k_tildes']}")
 
     print("4/4 Certifying Iovino HYK superhorizon correlator & collinear Psi^(2) secular resonance...")
     iov = certify_iovino_hyk()

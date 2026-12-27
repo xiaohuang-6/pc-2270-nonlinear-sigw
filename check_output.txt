@@ -29,7 +29,7 @@ Wrote data/gr_derivation_audit.json
 2/4 Certifying KT Table I Q(n_s)...
     Q(1.0) = 0.8222435627203981 (KT comment: 0.8222435684057772), max Table I rel diff = 3.403e-04
 3/4 Exact analytic Si/Ci evaluation of Yuan-Chen-Huang (1906.11549v2) I_2, I_3, I_4...
-    max |I2^2 - 4*I_KT^2|/4*I_KT^2 = 2.183e-77, neg I2*I4 k_tildes = [0.85, 1.18, 1.25, 1.3, 1.4, 1.5]
+    max |I2^2 - 4*I_KT^2|/4*I_KT^2 = 2.183e-77, pos I2*I4 count = 19, neg I2*I4 k_tildes = [0.85, 1.18, 1.25, 1.3, 1.4, 1.5]
 4/4 Certifying Iovino HYK superhorizon correlator & collinear Psi^(2) secular resonance...
     Collinear Psi^(2) z_env/y slope: empirical=15.5994572 vs analytic=15.58845727 (ratio=1.000706)
     Non-collinear u=v=1 z_env(y=600)=172.383129 (bounded!)
@@ -38,10 +38,10 @@ Wrote data/arb_certificates.json
 Verified 10 primary-source findings -> data/primary_source_audit.json
 [5/8] Running 1D full-GR Misner-Sharp horizon-reentry suite (N=701, t=200 t_m)
 [6/8] Running 3D pseudo-spectral nonlinear reentry + 4-channel h^(3) suite (N=32, 48 steps, xi_f=20.0)
-[7/8] Building USR transition-profile and width accuracy boundary map
-Wrote data/usr_accuracy_map.json
+[7/8] Building Revision-1 diagnostic summary (withdrawn bounds noted explicitly)
+Wrote data/usr_accuracy_map.json (linear_reentry_accuracy_bounds_status=WITHDRAWN, i2i4_refutation_claim_status=WITHDRAWN)
 [8/8] Building deterministic SHA-256 manifest and running 16/16 tamper suite
 Wrote manifest.json (20 files)
 TAMPER_TESTS_REJECTED=16/16
 PYC_COUNT=0
-{"classification": "partial_result", "collinear_psi2_slope_ratio": 1.000706, "gr_S2_12_resid": "0", "gr_eq2_03_resid": "0", "it_all_zero_in_ball": true, "kt_Q1": "0.8222435627203981", "kt_max_table1_rel_diff": "3.403e-04", "ms_mu0001_RA_Delta": [1.001082, 0.00156], "ms_mu04_RA_Delta": [1.774963, 0.990105], "ms_mum04_RA_Delta": [0.672678, 0.447717], "primary_findings": 10, "problem": "PC-002270", "r3_g010_A_crit_10pct": "6.6137e-03", "r3_g010_s4_frac": 0.993563, "status": "PASS", "tamper_rejected": "16/16", "yuan_I2_sq_rel_err_vs_KT": "2.183e-77"}
+{"classification": "partial_result", "collinear_psi2_slope_ratio": 1.000706, "gr_S2_12_resid": "0", "gr_eq2_03_resid": "0", "i2i4_refutation_claim": "WITHDRAWN", "it_all_zero_in_ball": true, "kt_Q1": "0.8222435627203981", "kt_max_table1_rel_diff": "3.403e-04", "linear_reentry_bounds": "WITHDRAWN", "ms_mu0001_RA_Delta": [1.001082, 0.00156], "ms_mu04_RA_Delta": [1.774963, 0.990105], "ms_mum04_RA_Delta": [0.672678, 0.447717], "primary_findings": 10, "problem": "PC-002270", "r3_g010_om3_over_om2_A1e3": 0.01512, "r3_g010_s4_frac": 0.993563, "status": "PASS", "tamper_rejected": "16/16", "yuan_I24_over_I22_kt1p15": "+2.126885", "yuan_I24_over_I22_kt1p30": "-12.904000", "yuan_I2_sq_rel_err_vs_KT": "2.183e-77"}

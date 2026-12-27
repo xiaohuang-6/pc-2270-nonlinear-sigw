@@ -13,7 +13,8 @@
 //   1. Weak-amplitude recovery of Kohri-Terada second-order spectrum
 //   2. Collinear acoustic-resonance secular growth R_Psi(eta) = <Psi^(2)^2> / <Phi^(1)^2>
 //      (growing linearly in k_* * eta in 3D, challenging naive a^{-2} scaling in 2307.13633v2 / 2604.03628v2)
-//   3. 4-channel decomposition of Omega_GW^(3,3) (S_1: Phi1^3, S_2: Phi1*h2, S_3: Phi1*V2, S_4: Phi1*Phi2/Psi2)
+//   3. 4-channel decomposition of Omega_GW^(3,3) (<h^(3) h^(3)> only; omits same-order <h^(2) h^(4)>)
+//      (S_1: Phi1^3, S_2: Phi1*h2, S_3: Phi1*V2, S_4: Phi1*Phi2/Psi2)
 //   4. Higher acoustic harmonics near k/k_* ~ n / sqrt(3) (n = 2, 3, 4, 5)
 //   5. USR transition-profile sweep (mu in {inf, 2.0, 1.0, 0.667, 0.333, 0.2}) & lognormal widths
 
@@ -210,8 +211,9 @@ struct SpectralSummary {
     double k_peak_3 = 0.0;
     double omega_3_ratio_s4_over_tot = 0.0;
     double omega_3_int_over_2 = 0.0;
-    double A_crit_int_10pct = 0.0;
-    double A_crit_int_eq = 0.0;
+    // Diagnostic ratios from <h^(3) h^(3)> ONLY (omits same-order <h^(2) h^(4)>; NOT a reentry accuracy bound).
+    double h3h3_only_A_10pct_not_bound = 0.0;
+    double h3h3_only_A_eq_not_bound = 0.0;
     double max_reg_frac = 0.0;
     double zeta_rms = 0.0;
     std::vector<double> R_psi_t;
@@ -895,10 +897,11 @@ static SpectralSummary run_3d(const RunConfig& cfg) {
     }
     res.omega_3_ratio_s4_over_tot = res.omega_3_s4_int / std::max(res.omega_3_tot_int, 1e-300);
     res.omega_3_int_over_2 = res.omega_3_tot_int / std::max(res.omega_2_int, 1e-300);
-    // Since omega_3_tot_int / omega_2_int scales linearly with A_zeta (exact for Gaussian, local approx for NG):
+    // Diagnostic scaling of positive-semidefinite <h^(3) h^(3)> ONLY (omits same-order <h^(2) h^(4)>,
+    // gives a positive shift opposite in sign to full-GR suppression in arXiv:2612.13345v1; NOT a reentry bound):
     double slope = res.omega_3_int_over_2 / cfg.A_zeta;
-    res.A_crit_int_10pct = 0.1 / std::max(slope, 1e-300);
-    res.A_crit_int_eq = 1.0 / std::max(slope, 1e-300);
+    res.h3h3_only_A_10pct_not_bound = 0.1 / std::max(slope, 1e-300);
+    res.h3h3_only_A_eq_not_bound = 1.0 / std::max(slope, 1e-300);
     return res;
 }
 
@@ -921,8 +924,8 @@ static void print_json_run(const std::string& label, const RunConfig& cfg, const
               << ", \"omega_3_s4_int\": " << s.omega_3_s4_int << ",\n";
     std::cout << "      \"s4_fraction_of_om3\": " << s.omega_3_ratio_s4_over_tot
               << ", \"om3_over_om2_int\": " << s.omega_3_int_over_2
-              << ", \"A_crit_int_10pct\": " << s.A_crit_int_10pct
-              << ", \"A_crit_int_eq\": " << s.A_crit_int_eq << ",\n";
+              << ", \"h3h3_only_A_om3_eq_0p1_om2_not_bound\": " << s.h3h3_only_A_10pct_not_bound
+              << ", \"h3h3_only_A_om3_eq_om2_not_bound\": " << s.h3h3_only_A_eq_not_bound << ",\n";
     std::cout << "      \"R_psi_xi\": [";
     for (size_t i = 0; i < s.R_psi_t.size(); ++i) std::cout << (i ? ", " : "") << s.R_psi_t[i];
     std::cout << "],\n      \"R_psi_over_Az\": [";

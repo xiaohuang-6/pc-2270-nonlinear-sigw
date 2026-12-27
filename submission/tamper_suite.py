@@ -55,6 +55,8 @@ def validate_repo(root: str) -> tuple[bool, str]:
     if abs(q1 - 0.8222435684057772) > 1e-6:
         return False, "Q(1.0) out of tolerance"
     yuan_map = {round(r["k_tilde"], 4): r for r in ac["yuan_1906_exact_kernels"]["rows"]}
+    if float(yuan_map[1.15]["I2_I4_bar"]) <= 0.0:
+        return False, "I2*I4 at dominant peak kt=1.15 must be positive"
     if float(yuan_map[1.3]["I2_I4_bar"]) >= 0.0:
         return False, "I2*I4 at kt=1.30 must be negative"
     iov_map = {round(r["mu"], 4): r for r in ac["iovino_2412_hyk_correlator"]["rows"]}
@@ -90,13 +92,15 @@ def validate_repo(root: str) -> tuple[bool, str]:
     if ps["n_findings"] != 10 or not ps["all_verified"]:
         return False, "primary source findings count/status invalid"
 
-    # 7. USR accuracy map monotonicity check
+    # 7. Revision-1 withdrawal integrity check
     um = json.load(open(os.path.join(root, "data/usr_accuracy_map.json")))
     pmap = {p["name"]: p for p in um["usr_transition_profile_map"]}
     if pmap["Sharp_USR_exact"]["HYK_L2_moment_finite"]:
         return False, "Sharp USR HYK L2 flag must be false"
-    if float(pmap["Large_NG_USR_CR_SR_2604"]["A_zeta_linear_accurate_10pct"]) >= float(pmap["Case_I_Wands_dual_2604"]["A_zeta_linear_accurate_10pct"]):
-        return False, "USR accuracy threshold monotonicity violated"
+    if um.get("linear_reentry_accuracy_bounds_status") != "WITHDRAWN":
+        return False, "linear reentry accuracy bounds must remain WITHDRAWN"
+    if um.get("i2i4_refutation_claim_status") != "WITHDRAWN":
+        return False, "I2*I4 refutation claim must remain WITHDRAWN"
 
     return True, "OK"
 
@@ -137,7 +141,7 @@ def main():
         ("T12_3d_s4_not_dominant", lambda r: _mutate_json(r, "data/reentry_3d_results.json", lambda d: [x.__setitem__("s4_fraction_of_om3", 0.1) for x in d["runs"] if x["label"] == "gauss_s010_A1e-3"])),
         ("T13_3d_om3_negative", lambda r: _mutate_json(r, "data/reentry_3d_results.json", lambda d: [x.__setitem__("om3_over_om2_int", -0.1) for x in d["runs"] if x["label"] == "gauss_s010_A1e-3"])),
         ("T14_primary_finding_dropped", lambda r: _mutate_json(r, "data/primary_source_audit.json", lambda d: d.__setitem__("n_findings", 9))),
-        ("T15_usr_map_nonmonotone", lambda r: _mutate_json(r, "data/usr_accuracy_map.json", lambda d: [p.__setitem__("A_zeta_linear_accurate_10pct", "1.0e-01") for p in d["usr_transition_profile_map"] if p["name"] == "Large_NG_USR_CR_SR_2604"])),
+        ("T15_usr_bounds_unwithdrawn", lambda r: _mutate_json(r, "data/usr_accuracy_map.json", lambda d: d.__setitem__("linear_reentry_accuracy_bounds_status", "ACTIVE"))),
         ("T16_manifest_proof_byte_tamper", lambda r: open(os.path.join(r, "proof.md"), "ab").write(b" ")),
     ]
 

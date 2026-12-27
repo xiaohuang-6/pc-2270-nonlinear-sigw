@@ -74,9 +74,9 @@
       "test": "T14_primary_finding_dropped"
     },
     {
-      "reason": "USR accuracy threshold monotonicity violated",
+      "reason": "linear reentry accuracy bounds must remain WITHDRAWN",
       "rejected": true,
-      "test": "T15_usr_map_nonmonotone"
+      "test": "T15_usr_bounds_unwithdrawn"
     },
     {
       "reason": "sha256 mismatch proof.md",
