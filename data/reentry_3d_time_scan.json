@@ -1,0 +1,62 @@
+{
+  "converged_in_xi_f": false,
+  "label": "gauss_s005_A1e-3",
+  "snapshots": [
+    {
+      "R_psi_over_Az_final": 369.9,
+      "dxi": 0.41333,
+      "n_steps": 24,
+      "om3_over_om2_int": 0.0074702791,
+      "om3_over_om2_pct": 0.747,
+      "omega_2_int": 3.4931045e-07,
+      "omega_3_tot_int": 2.6094465e-09,
+      "s4_fraction_of_om3": 0.94,
+      "xi_f": 10
+    },
+    {
+      "R_psi_over_Az_final": 3327.64,
+      "dxi": 0.415,
+      "n_steps": 48,
+      "om3_over_om2_int": 0.012903926,
+      "om3_over_om2_pct": 1.2904,
+      "omega_2_int": 3.1493609e-07,
+      "omega_3_tot_int": 4.063912e-09,
+      "s4_fraction_of_om3": 1.0299,
+      "xi_f": 20
+    },
+    {
+      "R_psi_over_Az_final": 850.77,
+      "dxi": 0.41583,
+      "n_steps": 96,
+      "om3_over_om2_int": 0.015716935,
+      "om3_over_om2_pct": 1.5717,
+      "omega_2_int": 3.5920445e-07,
+      "omega_3_tot_int": 5.6455928e-09,
+      "s4_fraction_of_om3": 1.0755,
+      "xi_f": 40
+    },
+    {
+      "R_psi_over_Az_final": 566.33,
+      "dxi": 0.41625,
+      "n_steps": 192,
+      "om3_over_om2_int": 0.019701366,
+      "om3_over_om2_pct": 1.9701,
+      "omega_2_int": 3.6572765e-07,
+      "omega_3_tot_int": 7.2053343e-09,
+      "s4_fraction_of_om3": 1.0776,
+      "xi_f": 80
+    },
+    {
+      "R_psi_over_Az_final": 3333.77,
+      "dxi": 0.2075,
+      "n_steps": 96,
+      "om3_over_om2_int": 0.013172371,
+      "om3_over_om2_pct": 1.3172,
+      "omega_2_int": 3.1626809e-07,
+      "omega_3_tot_int": 4.1660008e-09,
+      "s4_fraction_of_om3": 1.0259,
+      "xi_f": 20
+    }
+  ],
+  "status": "NOT_CONVERGED_AT_XI_20"
+}

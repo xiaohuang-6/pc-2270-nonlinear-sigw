@@ -39,7 +39,7 @@
       "test": "T07_arb_HYK_mu033_fake_finite"
     },
     {
-      "reason": "collinear Psi^(2) slope ratio out of tolerance",
+      "reason": "parallel collinear Psi^(2) slope ratio out of tolerance",
       "rejected": true,
       "test": "T08_arb_collinear_slope_corrupt"
     },

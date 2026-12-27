@@ -46,14 +46,21 @@ def validate_repo(root: str) -> tuple[bool, str]:
         return False, "S3_1 mismatch"
     if gr["third_order_and_errata"]["Yuan_1906_eq403_over_KT_prefactor"] != "2":
         return False, "Yuan 1906 prefactor ratio corrupted"
+    if gr["gr_2nd_order"].get("antiparallel_Sr2_O_eta_m2_cos_diff") != "18":
+        return False, "antiparallel collinear resonance O(eta^-2) coeff corrupted"
 
     # 3. Arb certificates checks
     ac = json.load(open(os.path.join(root, "data/arb_certificates.json")))
     if not all(c["IT_zero_in_ball"] for c in ac["kt_and_gauge_cancellation"]["cases"]):
         return False, "IT gauge cancellation ball failed"
     q1 = float(ac["kt_table1"]["Q_1_computed"])
-    if abs(q1 - 0.8222435684057772) > 1e-6:
+    if abs(q1 - 0.8222435639195268) > 1e-6:
         return False, "Q(1.0) out of tolerance"
+    if float(ac["kt_table1"].get("max_rel_rad", 1.0)) > 1e-6:
+        return False, "KT Table I Arb ball radius too large"
+    kt_rows = {round(float(r["n_s"]), 4): r for r in ac["kt_table1"]["rows"]}
+    if not kt_rows[1.0].get("pub_rounding_ball_overlaps", False):
+        return False, "KT Table I Q(1.0) rounding ball mismatch"
     yuan_map = {round(r["k_tilde"], 4): r for r in ac["yuan_1906_exact_kernels"]["rows"]}
     if float(yuan_map[1.15]["I2_I4_bar"]) <= 0.0:
         return False, "I2*I4 at dominant peak kt=1.15 must be positive"
@@ -66,7 +73,10 @@ def validate_repo(root: str) -> tuple[bool, str]:
         return False, "HYK divergence at mu=1/3 failed"
     sr = ac["collinear_psi2_secular_resonance"]["slope_ratio"]
     if abs(sr - 1.0) > 0.05:
-        return False, "collinear Psi^(2) slope ratio out of tolerance"
+        return False, "parallel collinear Psi^(2) slope ratio out of tolerance"
+    sr_ap = ac["collinear_psi2_secular_resonance"].get("antiparallel_u15_v05_slope_ratio", 0.0)
+    if abs(sr_ap - 1.0) > 0.05:
+        return False, "antiparallel collinear Psi^(2) slope ratio out of tolerance"
 
     # 4. Misner-Sharp 1D full-GR checks
     ms = json.load(open(os.path.join(root, "data/misner_sharp_1d_results.json")))
@@ -101,6 +111,10 @@ def validate_repo(root: str) -> tuple[bool, str]:
         return False, "linear reentry accuracy bounds must remain WITHDRAWN"
     if um.get("i2i4_refutation_claim_status") != "WITHDRAWN":
         return False, "I2*I4 refutation claim must remain WITHDRAWN"
+    if um.get("r3_late_time_extrapolation_status") != "WITHDRAWN":
+        return False, "3D late-time extrapolation claim must remain WITHDRAWN"
+    if um.get("r3_time_convergence_status") != "NOT_CONVERGED_AT_XI_20":
+        return False, "3D final-time non-convergence status missing"
 
     return True, "OK"
 

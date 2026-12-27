@@ -897,8 +897,8 @@ static SpectralSummary run_3d(const RunConfig& cfg) {
     }
     res.omega_3_ratio_s4_over_tot = res.omega_3_s4_int / std::max(res.omega_3_tot_int, 1e-300);
     res.omega_3_int_over_2 = res.omega_3_tot_int / std::max(res.omega_2_int, 1e-300);
-    // Diagnostic scaling of positive-semidefinite <h^(3) h^(3)> ONLY (omits same-order <h^(2) h^(4)>,
-    // gives a positive shift opposite in sign to full-GR suppression in arXiv:2612.13345v1; NOT a reentry bound):
+    // Diagnostic scaling of positive-semidefinite <h^(3) h^(3)> ONLY at the fixed snapshot xi_f
+    // (NOT converged in final time xi_f; omits same-order <h^(2) h^(4)>; NOT a reentry bound):
     double slope = res.omega_3_int_over_2 / cfg.A_zeta;
     res.h3h3_only_A_10pct_not_bound = 0.1 / std::max(slope, 1e-300);
     res.h3h3_only_A_eq_not_bound = 1.0 / std::max(slope, 1e-300);
@@ -943,9 +943,11 @@ int main(int argc, char** argv) {
     int N = 32;
     int n_steps = 160;
     double xi_f = 24.0;
+    std::string only_label = "";
     if (argc >= 2) N = std::atoi(argv[1]);
     if (argc >= 3) n_steps = std::atoi(argv[2]);
     if (argc >= 4) xi_f = std::atof(argv[3]);
+    if (argc >= 5) only_label = argv[4];
 
     // Suite covers:
     //   - Gaussian width scan: sigma = 0.05, 0.1, 0.2, 0.3 (A = 1e-3)
@@ -967,7 +969,12 @@ int main(int argc, char** argv) {
         {"usr_mu020_s010_A1e-3", 0.10, 1e-3, 0.2, 227001ULL},
     };
     std::cout << "{\n  \"runs\": [\n";
+    bool first = true;
     for (size_t i = 0; i < suite.size(); ++i) {
+        if (!only_label.empty() && suite[i].label != only_label) continue;
+        if (!first) {
+            // handled via comma lookahead below
+        }
         RunConfig cfg;
         cfg.N = N;
         cfg.k_star = (N >= 48) ? 6.0 : 4.0;
@@ -979,7 +986,12 @@ int main(int argc, char** argv) {
         cfg.n_steps = n_steps;
         cfg.seed = suite[i].seed;
         SpectralSummary s = run_3d(cfg);
-        print_json_run(suite[i].label, cfg, s, i + 1 < suite.size());
+        bool has_more = false;
+        for (size_t j = i + 1; j < suite.size(); ++j) {
+            if (only_label.empty() || suite[j].label == only_label) { has_more = true; break; }
+        }
+        print_json_run(suite[i].label, cfg, s, has_more);
+        first = false;
     }
     std::cout << "  ]\n}\n";
     return 0;

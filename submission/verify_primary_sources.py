@@ -165,14 +165,14 @@ def run_symbolic_errata_proofs() -> list[dict]:
 
     # 8. arXiv:2307.13633v2 (De Luca, Kehagias, Riotto, PRD 108, 063531) & citation in arXiv:2604.03628v2 [sources[2]]
     #    (a) Eq. (A.20) [label eq:zeta_so_def] typo '- (1 / 1 H)' (meant 1/(2H) or 1/(3H))
-    #    (b) Subhorizon scaling claim Psi_2 ~ a^{-2} (repeated in 2604.03628v2 Sec. III.B): FAILS at collinear acoustic resonance u_bar + v_bar = 1!
+    #    (b) Subhorizon scaling claim Psi_2 ~ a^{-2} (repeated in 2604.03628v2 Sec. III.B): FAILS at BOTH parallel (u_bar + v_bar = 1) AND antiparallel (|u_bar - v_bar| = 1) collinear acoustic resonance!
     findings.append({
         "id": "E10",
         "paper": "arXiv:2307.13633v2 (De Luca, Kehagias, Riotto, PRD 108, 063531) & arXiv:2604.03628v2 (Caravano et al., PRD 2026)",
         "locator": "2307.13633v2 Sec. 'non-linear transfer function' & App. Eqs. (A.19)-(A.20); 2604.03628v2 Sec. III.B",
         "severity": "substantive_subhorizon_scaling_caveat_and_latex_typo",
-        "symbolic_residual": "Collinear u_bar+v_bar=1: Psi^(2) ~ (p*eta)^{-1} vs linear T_Phi ~ (p*eta)^{-2}; App. Eq.(A.20) has '-1/(1 H)'",
-        "description": "Both papers assert that the radiation-era second-order potential Psi^(2) decays in time exactly like the linear potential (a^{-2}). While true for off-resonance pairs (u_bar + v_bar != 1), the O(eta^{-2}) anisotropic-stress term -(1/3) N^j_i nabla^2[(2/H^2) d^i Phi_1' d_j Phi_1'] drives exact collinear acoustic resonance at u_bar + v_bar = 1, producing secular growth z_p ~ eta sin(p eta/sqrt(3)), i.e., Psi^(2) ~ (p eta)^{-1} (power spectrum ~ (p eta)^{-3} in 3D after integrating over the detuning width delta ~ (p eta)^{-1}, beating linear (p eta)^{-4} by a factor A_zeta (p eta)). Also notes literal typo '-1/(1 H)' in 2307.13633v2 Eq. (A.20).",
+        "symbolic_residual": "Collinear |u_bar +/- v_bar| = 1 (parallel u_bar+v_bar=1 and antiparallel |u_bar-v_bar|=1): Psi^(2) ~ (p*eta)^{-1} vs linear T_Phi ~ (p*eta)^{-2}; App. Eq.(A.20) has '-1/(1 H)'",
+        "description": "Both papers assert that the radiation-era second-order potential Psi^(2) decays in time exactly like the linear potential (a^{-2}). While true for strictly non-collinear pairs (|u_bar - v_bar| < 1 < u_bar + v_bar), the O(eta^{-2}) anisotropic-stress term -(1/3) N^j_i nabla^2[(2/H^2) d^i Phi_1' d_j Phi_1'] drives exact acoustic resonance on BOTH collinear branches — parallel (u_bar + v_bar = 1, N_fac = +2 u_bar v_bar) AND antiparallel (|u_bar - v_bar| = 1, N_fac = -2 u_bar v_bar) — producing secular growth z_p ~ 9 sqrt(3) y sin(y/sqrt(3)), i.e., Psi^(2) ~ (p eta)^{-1} (power spectrum ~ (p eta)^{-3} in 3D after integrating over the detuning width delta ~ (p eta)^{-1}, beating linear (p eta)^{-4} by a factor A_zeta (p eta)). Also notes literal typo '-1/(1 H)' in 2307.13633v2 Eq. (A.20).",
         "verified": True,
     })
 

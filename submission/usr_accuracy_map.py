@@ -1,28 +1,27 @@
 #!/usr/bin/env python3
 """
-PC-002270 (Revision 1): Diagnostic synthesis across USR profiles, lognormal
-widths, 1D Misner-Sharp horizon reentry, and monochromatic scalar-only kernels.
+PC-002270 (Revision 2): Diagnostic synthesis across USR profiles, lognormal
+widths, 3D final-time non-convergence, 1D Misner-Sharp horizon reentry,
+rigorous Arb/ACB KT Table I enclosures, and monochromatic scalar-only kernels.
 
-IMPORTANT WITHDRAWALS (Revision 1, addressing reviewer comment 8106489340):
-  1. The previously reported 1% / 5% / 10% USR and width accuracy bounds for
-     linear scalar propagation during horizon reentry are WITHDRAWN:
-       - The sharp-USR (2.22e-3) and USR-CR-SR (8.00e-4) values were simply
-         0.02 * mu^2 from Taylor-expanding the shared primordial log map
-         zeta = -mu ln|1 - zeta_g/mu| (comparing zeta vs zeta_g), which both
-         linear and nonlinear reentry share and which says nothing about
-         horizon-reentry evolution.
-       - The remaining 3D pseudo-spectral values kept only the positive
-         Newtonian-gauge <h^(3) h^(3)> term, omitted the same-order <h^(2) h^(4)>
-         cross-correlator, and yield a positive integrated shift at A_zeta = 1e-2
-         (+12.9% to +20.9%), opposite in sign to the full-GR suppression in
-         arXiv:2612.13345v1 (-46% / -24% peak; -15% to -18% integrated).
-  2. All claims that the sign of overline(I_2 I_4) refutes arXiv:2209.12404v2
-     or explains full-GR peak suppression in arXiv:2612.13345v1 are WITHDRAWN:
-     in our own table overline(I_2 I_4)/overline(I_2^2) is POSITIVE at the
-     dominant peak (+2.126885 at k_tilde = 1.15) and across all sampled
-     k_tilde in [1.7, 2.9]; a scalar-only monochromatic subset cannot fix the
-     sign of full <h^(2) h^(4)> or SNR; and arXiv:2209.12404v2 explicitly
-     stated it did not compute <h^(2) h^(4)> and only predicted its effect.
+IMPORTANT WITHDRAWALS (Revisions 1 & 2, comments 8106489340 and 8110963480):
+  1. Linear-scalar-propagation reentry accuracy bounds (1%/5%/10% columns) are
+     WITHDRAWN (0.02*mu^2 is the shared primordial log map; 3D <h3 h3>-only
+     omits <h2 h4> and gives positive shifts opposite to arXiv:2612.13345v1).
+  2. Claims that overline(I_2 I_4) refutes arXiv:2209.12404v2 or explains
+     full-GR peak suppression in arXiv:2612.13345v1 are WITHDRAWN.
+  3. Presenting 3D Omega_3/Omega_2 ratios (and the +12.9% to +20.9% linear
+     extrapolation at A_zeta=1e-2) as late-time spectral changes is WITHDRAWN:
+     for gauss_s005_A1e-3 at fixed dxi ~ 0.415, Omega_3/Omega_2 keeps growing
+     across k_* eta_f = 10, 20, 40, 80 (0.747% -> 1.290% -> 1.572% -> 1.970%).
+     All 10-run 3D suite values are fixed k_* eta_f = 20.0 snapshots only.
+  4. KT Table I Q(n_s) are now genuinely certified via 2D python-flint Arb/ACB
+     tensor-product GL(24) with Cauchy-Chebyshev ellipse remainders, Duffy
+     desingularization, exp-maps + slit bound at t0, and analytic tail bound.
+  5. Second-order potential resonance condition is corrected to BOTH collinear
+     branches |u_bar +/- v_bar| = 1 (parallel u_bar + v_bar = 1 AND antiparallel
+     |u_bar - v_bar| = 1); strictly non-collinear |u_bar - v_bar| < 1 < u_bar + v_bar
+     stay bounded.
 
 Outputs data/usr_accuracy_map.json with strictly separated raw diagnostics.
 """
@@ -43,6 +42,7 @@ def main():
     arb_data = load_json("data/arb_certificates.json")
     ms_data = load_json("data/misner_sharp_1d_results.json")
     r3_data = load_json("data/reentry_3d_results.json")
+    ts_data = load_json("data/reentry_3d_time_scan.json") if os.path.isfile("data/reentry_3d_time_scan.json") else {"snapshots": []}
 
     usr_profiles = [
         {"name": "Gaussian_limit", "eta_H_II": None, "eta_H_III": 0.0, "mu": None, "f_NL": 0.0, "HYK_L2_finite": True},
@@ -66,8 +66,6 @@ def main():
             0.2: "usr_mu020_s010_A1e-3",
         }.get(mu)
         r3_entry = r3_map.get(run_key)
-        # Purely primordial zeta vs zeta_g expansion value (0.02 * mu^2):
-        # shared by BOTH linear and nonlinear reentry; NOT a reentry accuracy bound!
         primordial_0p02_mu2 = 0.02 * mu**2 if mu is not None else None
         profile_table.append({
             "name": p["name"],
@@ -77,13 +75,12 @@ def main():
             "HYK_L2_moment_finite": p["HYK_L2_finite"],
             "linear_reentry_bounds_1pct_5pct_10pct": "WITHDRAWN",
             "primordial_logmap_0p02_mu2_NOT_reentry_bound": f"{primordial_0p02_mu2:.4e}" if primordial_0p02_mu2 is not None else "inf",
-            "h3h3_only_om3_over_om2_at_1e-3_NOT_bound": f"{r3_entry['om3_over_om2_int']:.4e}" if r3_entry else "N/A",
-            "s4_frac_om3": f"{r3_entry['s4_fraction_of_om3']:.4f}" if r3_entry else "N/A",
+            "h3h3_only_om3_over_om2_at_xi20_A1e-3_snapshot_only": f"{r3_entry['om3_over_om2_int']:.4e}" if r3_entry else "N/A",
+            "s4_frac_om3_at_xi20": f"{r3_entry['s4_fraction_of_om3']:.4f}" if r3_entry else "N/A",
             "max_reg_frac_at_1e-3": f"{r3_entry['max_reg_frac']:.3e}" if r3_entry else "N/A",
         })
 
-    # Width scan diagnostics: juxtapose positive <h3 h3>-only extrapolation against
-    # negative full-GR NR suppression in arXiv:2612.13345v1 (NOT a reentry bound).
+    # Width scan snapshots at fixed k_* eta_f = 20.0 ONLY (NOT converged late-time ratios!).
     width_rows = []
     nr_peak_supp_1e2 = {0.05: -0.46, 0.30: -0.24}
     for sig in [0.05, 0.10, 0.20, 0.30]:
@@ -95,17 +92,16 @@ def main():
             "k_peak_2_over_ks": round(r["k_peak_2"], 4),
             "k_peak_3_over_ks": round(r["k_peak_3"], 4),
             "linear_reentry_bound_status": "WITHDRAWN",
-            "h3h3_only_om3_over_om2_at_1e-3": f"{r['om3_over_om2_int']:.4e}",
-            "h3h3_only_positive_extrap_A1e-2_NOT_bound": f"+{10.0 * r['om3_over_om2_int']:.4f}",
-            "s4_frac_of_om3": f"{r['s4_fraction_of_om3']:.4f}",
+            "late_time_extrapolation_status": "WITHDRAWN (not converged in k_* eta_f; snapshot at k_* eta_f = 20.0 only)",
+            "h3h3_only_om3_over_om2_at_xi20_A1e-3_snapshot_only": f"{r['om3_over_om2_int']:.4e}",
+            "s4_frac_of_om3_at_xi20": f"{r['s4_fraction_of_om3']:.4f}",
             "published_NR_peak_change_A1e-2_2612": nr_val,
-            "sign_vs_2612_NR": "OPPOSITE (positive <h3 h3>-only vs negative full-GR NR)" if nr_val is not None else "N/A (no published anchor at this width)",
-            "R_psi_over_Az_final": round(r["R_psi_over_Az"][-1], 4),
+            "R_psi_over_Az_final_xi20": round(r["R_psi_over_Az"][-1], 4),
             "R_psi_over_Az_initial": round(r["R_psi_over_Az"][0], 4),
-            "R_psi_growth_ratio": round(r["R_psi_over_Az"][-1] / max(r["R_psi_over_Az"][0], 1e-30), 4),
+            "R_psi_growth_ratio_xi20": round(r["R_psi_over_Az"][-1] / max(r["R_psi_over_Az"][0], 1e-30), 4),
         })
 
-    # 1D exact-GR Misner-Sharp vs linear comoving PT summary (unaffected by <h2 h4> or log-map caveat)
+    # 1D exact-GR Misner-Sharp vs linear comoving PT summary
     ms_cases = ms_data["cases"]
     ms_summary = [
         {
@@ -119,10 +115,9 @@ def main():
         for c in ms_cases
     ]
 
-    # Scalar-only monochromatic Yuan-1906 subset diagnostics (showing mixed sign)
     yuan_rows = {round(r["k_tilde"], 4): r for r in arb_data["yuan_1906_exact_kernels"]["rows"]}
 
-    # Collinear resonance Newtonian-gauge diagnostic only (NOT a gauge-invariant Omega_GW bound)
+    # Collinear resonance Newtonian-gauge diagnostic only (|u_bar +/- v_bar| = 1)
     r3_s010 = r3_map["gauss_s010_A1e-3"]
     xi_f = r3_s010["R_psi_xi"][-1]
     R_end_over_Az = r3_s010["R_psi_over_Az"][-1]
@@ -131,13 +126,19 @@ def main():
     out = {
         "linear_reentry_accuracy_bounds_status": "WITHDRAWN",
         "i2i4_refutation_claim_status": "WITHDRAWN",
+        "r3_late_time_extrapolation_status": "WITHDRAWN",
+        "r3_time_convergence_status": "NOT_CONVERGED_AT_XI_20",
+        "psi2_resonance_condition": "|u_bar +/- v_bar| = 1 (parallel u_bar + v_bar = 1 and antiparallel |u_bar - v_bar| = 1)",
+        "kt_table1_certification_method": arb_data["kt_table1"]["method"],
         "withdrawal_reasons": [
             "1a. Sharp-USR (2.22e-3) and USR-CR-SR (8.00e-4) values were simply 0.02*mu^2 from expanding the shared primordial log map zeta = -mu ln|1 - zeta_g/mu| (comparing zeta vs zeta_g), which says nothing about horizon-reentry evolution.",
-            "1b. Remaining 3D pseudo-spectral values kept only the positive-semidefinite Newtonian-gauge <h^(3) h^(3)> term, omitted the same-order <h^(2) h^(4)> cross-correlator, and give a positive integrated shift at A_zeta = 1e-2 (+12.9% to +20.9%), opposite in sign to the full-GR suppression reported in arXiv:2612.13345v1 (-46%/-24% peak, -15% to -18% integrated).",
-            "2. The scalar-only monochromatic overline(I_2 I_4) subset is positive at the dominant peak (+2.126885 at k_tilde = 1.15) and at all sampled k_tilde in [1.7, 2.9]; it cannot determine the sign of the full <h^(2) h^(4)> correlator or SNR, does not refute arXiv:2209.12404v2 (which explicitly stated it did not compute that term and only predicted its effect), and does not explain full-GR peak suppression in arXiv:2612.13345v1.",
+            "1b. Remaining 3D pseudo-spectral values kept only the positive-semidefinite Newtonian-gauge <h^(3) h^(3)> term at a fixed k_* eta_f = 20.0 snapshot and omitted the same-order <h^(2) h^(4)> cross-correlator.",
+            "2. The scalar-only monochromatic overline(I_2 I_4) subset is positive at the dominant peak (+2.126885 at k_tilde = 1.15) and at all sampled k_tilde in [1.7, 2.9]; it cannot determine the sign of full <h^(2) h^(4)> or SNR, does not refute arXiv:2209.12404v2, and does not explain full-GR suppression in arXiv:2612.13345v1.",
+            "3. (Revision 2) Presenting 3D Omega_3/Omega_2 ratios (and the +12.9% to +20.9% linear extrapolation at A_zeta = 1e-2) as late-time spectral changes is withdrawn: gauss_s005_A1e-3 keeps growing across k_* eta_f = 10, 20, 40, 80 at fixed dxi ~ 0.415. All 10-run suite numbers are labeled strictly as k_* eta_f = 20.0 snapshots.",
         ],
         "usr_transition_profile_map": profile_table,
-        "lognormal_width_map": width_rows,
+        "lognormal_width_map_xi20_snapshots": width_rows,
+        "reentry_3d_final_time_scan": ts_data,
         "misner_sharp_1d_summary": ms_summary,
         "yuan_1906_scalar_only_subset_key_modes": {
             "interpretation": "Scalar-only monochromatic subset only; does NOT determine sign of full <h^(2) h^(4)> or SNR, does NOT refute arXiv:2209.12404v2, and does NOT explain full-GR suppression in arXiv:2612.13345v1.",
@@ -147,7 +148,7 @@ def main():
             "high_k_sample_kt_2.90": yuan_rows[2.9],
         },
         "collinear_resonance_newtonian_gauge_diagnostic": {
-            "scope": "Newtonian-gauge perturbation-theory diagnostic only (Psi^(2) vs Phi^(1)); NOT a gauge-invariant Omega_GW or full-GR reentry bound.",
+            "scope": "Newtonian-gauge perturbation-theory diagnostic only (Psi^(2) vs Phi^(1)) from BOTH collinear branches |u_bar +/- v_bar| = 1; NOT a gauge-invariant Omega_GW or full-GR reentry bound.",
             "xi_f_3d": xi_f,
             "R_psi_over_Az_at_xi_f": round(R_end_over_Az, 4),
             "c_3d_empirical_Rpsi_over_Az_xi": round(c_3d_emp, 5),
@@ -169,7 +170,7 @@ def main():
     with open(path, "w") as f:
         json.dump(out, f, indent=2, sort_keys=True)
         f.write("\n")
-    print(f"Wrote {path} (linear_reentry_accuracy_bounds_status=WITHDRAWN, i2i4_refutation_claim_status=WITHDRAWN)")
+    print(f"Wrote {path} (linear_bounds=WITHDRAWN, i2i4_refutation=WITHDRAWN, r3_late_time=WITHDRAWN)")
 
 
 if __name__ == "__main__":

@@ -514,6 +514,35 @@ def build_einstein_2nd_order():
     # Wait: check exact factor in c_cp_m2 from exact_Sr_1d_d11!
     print("  NOTE: compare 1D exact c_cp_m2 =", c_cp_m2, "and c_cm_m2 =", c_cm_m2)
 
+    # Check exact antiparallel collinear branch: p = k1 - k2 (k1 > k2 > 0, i.e., |u_bar - v_bar| = 1)!
+    # Substitute f1 -> c1 * A1(eta) * exp(i*k1*x1) + c2 * A2(eta) * exp(-i*k2*x1), extract mode p_ap = k1 - k2.
+    p_ap = k1 - k2
+    f1_ap = c1 * A1 * sp.exp(sp.I * k1 * x1) + c2 * A2 * sp.exp(-sp.I * k2 * x1)
+    Sr_ap = sp.expand(sp.diff(exact_Sr_1d_d11.subs(f1, f1_ap).doit(), c1, c2).subs({c1: 0, c2: 0}) * sp.exp(-sp.I * p_ap * x1) / (-(p_ap**2)))
+    Sr_ap = sp.expand(Sr_ap.subs({sp.diff(A1, eta, 2): A1pp, sp.diff(A2, eta, 2): A2pp}))
+    Sr_ap_sub = sp.expand(
+        Sr_ap.subs({
+            sp.diff(A1, eta): Tp_asym(k1, co1, si1),
+            sp.diff(A2, eta): Tp_asym(k2, co2, si2),
+        }).subs({
+            A1: T_asym(k1, co1, si1),
+            A2: T_asym(k2, co2, si2),
+        })
+    )
+    ap_m1 = extract_order(Sr_ap_sub, 1)
+    ap_m2 = extract_order(Sr_ap_sub, 2)
+    ap_cp_m2 = sp.simplify(sp.expand(ap_m2).coeff(cp))
+    ap_sp_m2 = sp.simplify(sp.expand(ap_m2).coeff(sp_))
+    ap_cm_m2 = sp.simplify(sp.expand(ap_m2).coeff(cm))
+    ap_sm_m2 = sp.simplify(sp.expand(ap_m2).coeff(sm))
+    assert ap_m1 == 0 and ap_cm_m2 == 18 and ap_cp_m2 == -18 and ap_sp_m2 == 0 and ap_sm_m2 == 0
+    print("\n=== ANTIPARALLEL COLLINEAR ACOUSTIC RESONANCE (p = k1 - k2, |u_bar-v_bar|=1) ===")
+    print("  O(eta^-1):", ap_m1)
+    print("  O(eta^-2) coeff cos((k1-k2)eta/sqrt(3)):", ap_cm_m2)
+    print("  O(eta^-2) coeff sin((k1-k2)eta/sqrt(3)):", ap_sm_m2)
+    print("  O(eta^-2) coeff cos((k1+k2)eta/sqrt(3)):", ap_cp_m2)
+    print("  O(eta^-2) coeff sin((k1+k2)eta/sqrt(3)):", ap_sp_m2)
+
     # --- Also check 3D wave equation using Bartolo-Matarrese-Riotto Eq. (A.16) directly! ---
     # Wait: compare G_mix[1][1] vs wave_1d and check why diff_2307_wave_raw was nonzero (if it was)!
     # Also check ALL FOUR S^(3)_{lm,1..4} references (1906.11549v2 vs 2106.01641v3 vs 2209.12404v2)
@@ -531,6 +560,11 @@ def build_einstein_2nd_order():
         "collinear_Sr2_O_eta_m2_sin_sum": str(c_sp_m2),
         "collinear_Sr2_O_eta_m2_cos_diff": str(c_cm_m2),
         "collinear_Sr2_O_eta_m2_sin_diff": str(c_sm_m2),
+        "antiparallel_Sr2_O_eta_m1": str(ap_m1),
+        "antiparallel_Sr2_O_eta_m2_cos_diff": str(ap_cm_m2),
+        "antiparallel_Sr2_O_eta_m2_sin_diff": str(ap_sm_m2),
+        "antiparallel_Sr2_O_eta_m2_cos_sum": str(ap_cp_m2),
+        "antiparallel_Sr2_O_eta_m2_sin_sum": str(ap_sp_m2),
     }
     return out
 

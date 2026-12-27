@@ -2,6 +2,11 @@
   "gr_2nd_order": {
     "S2_12_diff_vs_standard": "0",
     "T_Phi_ode_residual": "0",
+    "antiparallel_Sr2_O_eta_m1": "0",
+    "antiparallel_Sr2_O_eta_m2_cos_diff": "18",
+    "antiparallel_Sr2_O_eta_m2_cos_sum": "-18",
+    "antiparallel_Sr2_O_eta_m2_sin_diff": "0",
+    "antiparallel_Sr2_O_eta_m2_sin_sum": "0",
     "collinear_Sr2_O_eta_m1": "0",
     "collinear_Sr2_O_eta_m2_cos_diff": "-18",
     "collinear_Sr2_O_eta_m2_cos_sum": "18",

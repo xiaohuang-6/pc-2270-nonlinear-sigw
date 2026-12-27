@@ -7,7 +7,11 @@ PC-002270: Outward-rounded python-flint Arb/ACB ball certifications of:
      I^N(u,v,x) - I^TT(u,v,x) = 18/(u^2 v^2 x)*(1 - sqrt(3)/(u x) sin(u x/sqrt(3)))*(1 - sqrt(3)/(v x) sin(v x/sqrt(3)))
      certified via direct Arb numerical quadrature of BOTH gauges!
   3. Kohri & Terada (1804.08577v2) Table I Q(n_s) for all 11 values n_s = 0.4..2.4
-     plus Planck n_s = 0.9655 using Arb ball quadrature / high-dps mpmath cross-check.
+     plus Planck n_s = 0.9655 certified with rigorous python-flint Arb/ACB 2D
+     tensor-product Gauss-Legendre enclosures (IVT-certified nodes/weights,
+     Cauchy-Chebyshev Bernstein ellipse remainder bounds, Duffy desingularization
+     at (t,s)=(0,1), exponential maps and analytic slit bound at t0=sqrt(3)-1,
+     and closed-form analytic tail enclosure on [e^Xi, inf)).
   4. Yuan, Chen, Huang (1906.11549v2) monochromatic kernels I_2, I_3, I_4 from
      Eqs. (388)-(396) evaluated via EXACT analytic Si/Ci closed forms in mpmath/Arb
      (zero truncation error!) -> exact SIGN and magnitude of overline(I_2 I_4) vs
@@ -17,7 +21,9 @@ PC-002270: Outward-rounded python-flint Arb/ACB ball certifications of:
      cancellation = 1, and exact divergence proof for mu <= 3/4 vs A^4 formula.
   6. De Luca-Kehagias-Riotto (2307.13633v2) / Caravano et al. (2604.03628v2)
      collinear acoustic-resonance test of the 2nd-order scalar transfer function
-     I_Psi(u_bar, v_bar, y) at u_bar + v_bar = 1 (secular 1/y vs linear 1/y^2!).
+     I_Psi(u_bar, v_bar, y) on BOTH collinear branches |u_bar +/- v_bar| = 1:
+     parallel (u_bar + v_bar = 1) and antiparallel (|u_bar - v_bar| = 1)
+     (secular 1/y vs bounded 1/y^2 for strictly non-collinear pairs!).
 """
 from __future__ import annotations
 
@@ -216,150 +222,339 @@ def certify_kt_and_gauge_cancellation():
 
 
 def certify_kt_table1():
-    """Certify Kohri & Terada (1804.08577v2) Table I Q(n_s) for all 11 values + Planck n_s = 0.9655."""
-    # Exact formula from KT Eqs. (154), (233), (306):
-    # Omega_GW = (1/24) * 2 * int_0^oo dt int_{-1}^1 ds [t(2+t)(s^2-1)/((1-s+t)(1+s+t))]^2
-    #            * overline(x^2 I_RD^2(t,s)) * (u*v)^(n_s - 1)
-    # Note s-symmetry: 2 * int_0^1 ds!
-    # At t = sqrt(3) - 1, there is a logarithmic singularity log|t(2+t) - 2| -> split integral there!
-    # And use substitution t = t0 + w^2 (or sinh/exp) near t0 = sqrt(3)-1 and at oo!
-    pub_table = {
-        0.4: 0.8196, 0.6: 0.7984, 0.8: 0.7956, 1.0: 0.8222,
-        1.2: 0.8988, 1.4: 1.074, 1.6: 1.470, 1.8: 2.478,
-        2.0: 5.783, 2.2: 24.77, 2.4: 708.2, 0.9655: 0.8149,
-    }
-    t0 = math.sqrt(3.0) - 1.0
-    mp_t0 = mp.sqrt(3) - 1
+    """
+    Certify Kohri & Terada (1804.08577v2) Table I Q(n_s) for all 11 values +
+    Planck n_s = 0.9655 using rigorous python-flint Arb/ACB 2D enclosures.
 
-    def integrand_ts(t, s, ns):
-        u = (t + s + 1) / 2
-        v = (t - s + 1) / 2
-        w1 = -5 + s**2 + t * (2 + t)
-        log_arg = abs((-2 + t * (2 + t)) / (3 - s**2))
-        term_log = (-u * v * 4 + w1 * mp.log(log_arg))
-        # Using KT Eq. (306):
-        # 288 * w1^2 / ( (1-s+t)^6 (1+s+t)^6 ) * [ (pi^2/4)*w1^2*Theta + (-u*v*4/4 + (1/2)*w1*log)^2 ]
-        # careful: -u*v = -(t-s+1)(t+s+1)/4! Check Eq. (306):
-        # -(t-s+1)(t+s+1) + (1/2)*w1*log!
-        pref = mp.mpf(288) * w1**2 / ((1 - s + t)**6 * (1 + s + t)**6)
-        b_sq = (-(1 - s + t) * (1 + s + t) + mp.mpf("0.5") * w1 * mp.log(log_arg))**2
-        c_sq = (mp.pi**2 / 4) * w1**2 if t > mp_t0 else mp.mpf(0)
-        I2_bar = pref * (b_sq + c_sq)
-        geom = (t * (2 + t) * (s**2 - 1) / ((1 - s + t) * (1 + s + t)))**2
-        # Omega_GW = (1/24) * 2 * (2 for s in [0,1]) = 1/6!
-        return mp.mpf(1) / 6 * geom * I2_bar * (u * v)**(ns - 1)
-
-    old_dps = mp.mp.dps
-    mp.mp.dps = 30
-    results = []
-    max_rel_diff = 0.0
-    # Use high-order Gauss-Legendre in (t, s) with split at t0 and exp-tail t = t0 + exp(xi) for speed & accuracy
+    Proof of quadrature error bound on each panel [a,b] x [c,d]:
+      If f is holomorphic on E_{rho_x}([a,b]) x E_{rho_y}([c,d]) with |f| <= M
+      there, its Chebyshev coefficients satisfy |a_k| <= 2 M rho^{-k} (k >= 1).
+      Since n-pt Gauss-Legendre integrates T_0..T_{2n-1} exactly, |I(T_k)| <= 2
+      and Q_n(|T_k|) <= 2, scaling to [a,b] gives
+        |I_{[a,b]} - Q_n| <= 4 (b-a) M rho_x^{-2n} / (1 - rho_x^{-1}).
+      Applying this in both variables (triangle inequality, positive weights) yields:
+        |I_{[a,b]x[c,d]} f - Q_{n,n} f|
+          <= 4 (b-a)(d-c) M [ rho_x^{-2n}/(1-rho_x^{-1}) + rho_y^{-2n}/(1-rho_y^{-1}) ].
+      Every node x_j is IVT-certified via opposite signs of P_n(x_j +/- eps) in arb;
+      every weight w_j = 2 / ((1-x_j^2) P_n'(x_j)^2) is computed in arb (sum w_j encloses 2).
+      Corner (t,s)=(0,1) uses Duffy triangles + exact positive delta-series with
+      geometric tail ball; t0=sqrt(3)-1 uses t=t0 +/- e^{-y} + analytic slit bound;
+      t >= e^Xi uses a closed-form analytic upper bound on [e^Xi, inf) in arb.
+    """
     import numpy as np
-    gl_x, gl_w = np.polynomial.legendre.leggauss(48)
 
-    def eval_Q(ns_val):
-        ns = mp.mpf(str(ns_val))
-        # Integrate in s using 48-pt GL on [0, 1] (analytic integrand in s! Because 3 - s^2 >= 2 > 0!)
-        # Actually use float64 vectorized? No, check precision needed! At ns=2.4, t grows large so tail ~ t^{2*ns-6} = t^{-1.2}!
-        # Use analytic large-t tail! For t >> 1, u ~ v ~ t/2, w1 ~ t^2, log|...| ~ 2 log(t),
-        # geom ~ 1, I2_bar ~ 288 * t^4 / t^12 * (pi^2/4 * t^4 + ...) ~ 288/t^4 * [pi^2/4 + (log t^2 - 1)^2]
-        #Wait: check! -(t-s+1)(t+s+1) ~ -t^2, (1/2)*t^2*log(t^2/(3-s^2)) ~ t^2 * log t!
-        # Let's compute accurately using mpmath-dps=25? Better: split t into [0, t0] (with t = t0*(1-r^2)),
-        # [t0, t0+1] (with t = t0 + r^2), [t0+1, 10], [10, 100], [100, oo) (with y = 1/t^p)!
-        # Do in vectorized numpy float64 with 64-pt GL on each smooth panel -> ~1e-13 accuracy in <0.1s!
-        gx, gw = np.polynomial.legendre.leggauss(64)
-        def panel_sum(t_arr, wt_arr):
-            # s on [0, 1]
-            s = 0.5 * (gx + 1.0)[None, :]
-            ws = 0.5 * gw[None, :]
-            t = t_arr[:, None]
-            wt = wt_arr[:, None]
-            um = 1.0 - s + t
-            up = 1.0 + s + t
-            u = 0.5 * up
-            v = 0.5 * um
-            w1 = -5.0 + s**2 + t * (2.0 + t)
-            larg = np.abs((-2.0 + t * (2.0 + t)) / (3.0 - s**2))
-            # Avoid exact zero at t0
-            larg = np.maximum(larg, 1e-300)
-            pref = 288.0 * w1**2 / (um**6 * up**6)
-            b_sq = (-um * up + 0.5 * w1 * np.log(larg))**2
-            c_sq = np.where(t > t0, (math.pi**2 / 4.0) * w1**2, 0.0)
-            geom = (t * (2.0 + t) * (s**2 - 1.0) / (um * up))**2
-            val = (1.0 / 6.0) * geom * pref * (b_sq + c_sq) * (u * v)**(ns_val - 1.0)
-            return float(np.sum(wt * ws * val))
+    pub_table = {
+        "0.4": (0.4, 0.8196, "5e-5"),
+        "0.6": (0.6, 0.7984, "5e-5"),
+        "0.8": (0.8, 0.7956, "5e-5"),
+        "0.9655": (0.9655, 0.8149, "5e-5"),
+        "1.0": (1.0, 0.8222, "5e-5"),
+        "1.2": (1.2, 0.8988, "5e-5"),
+        "1.4": (1.4, 1.074, "5e-4"),
+        "1.6": (1.6, 1.470, "5e-4"),
+        "1.8": (1.8, 2.478, "5e-4"),
+        "2.0": (2.0, 5.783, "5e-4"),
+        "2.2": (2.2, 24.77, "5e-3"),
+        "2.4": (2.4, 708.2, "5e-2"),
+    }
+    old_ctx_dps = ctx.dps
+    old_mp_dps = mp.mp.dps
+    ctx.dps = 60
 
-        total = 0.0
-        # Panel 1: [0, t0], t = t0*(1 - r^3), dt = 3*t0*r^2 dr (kills log singularity!)
-        r = 0.5 * (gx + 1.0)
-        wr = 0.5 * gw
-        total += panel_sum(t0 * (1.0 - r**3), wr * 3.0 * t0 * r**2)
-        # Panel 2: [t0, t0+1], t = t0 + r^3, dt = 3*r^2 dr
-        total += panel_sum(t0 + r**3, wr * 3.0 * r**2)
-        # Panels 3..N: log-spaced up to 1e9 for ns=2.4! Wait: at ns=2.4, t^(2*ns-6) = t^(-1.2),
-        # so 1e9^(-0.2) = 0.0158! Use substitution z = t^(-(3 - ns)), t = z^(-1/(3-ns)) on [10, oo)!
-        # Then dt = (1/(3-ns)) z^(-1/(3-ns)-1) dz and the integrand becomes COMPLETELY bounded on z in (0, 10^-(3-ns)]!
-        # Wait: near z = 0 there's a log^2(z) factor! Use z = r^3 on [0, z_max]!
-        p_exp = 3.0 - ns_val
-        t_cut = 10.0
-        # Panel [t0+1, t_cut]
-        tm, th = 0.5 * (t_cut + (t0 + 1.0)), 0.5 * (t_cut - (t0 + 1.0))
-        total += panel_sum(tm + th * gx, wr * 2.0 * th)
-        # Tail [t_cut, oo): split via geometric blocks in z = t^(-2*p_exp) where integrand * t^(2*p_exp+1) ~ log^2(t)!
-        # At ns=2.4, 2*p_exp = 1.2, so let a = 2.0*p_exp - 0.0 = 6.0 - 2.0*ns_val!
-        # Check: u*v ~ t^2 => (u*v)^(ns-1) ~ t^(2ns-2); I2_bar ~ t^(-4)*log^2(t) => integrand ~ t^(2ns-6)*log^2(t)!
-        # So dt * integrand ~ t^(2ns-5)*log^2(t) d(ln t) = e^(-a*xi) * xi^2 dxi where a = 5 - 2*ns_val!
-        # Check at ns=2.4: a = 0.2! Exact scaling: int_X^oo e^(-0.2 xi) xi^2 dxi!
-        # Change var xi = ln(t) in [ln(10), ln(10) + 120/a] with smooth panels!
-        a_dec = 5.0 - 2.0 * ns_val
-        xi0 = math.log(t_cut)
-        xi_max = xi0 + 45.0 / a_dec
-        n_pan = 12
-        edges = np.linspace(xi0, xi_max, n_pan + 1)
+    def legendre_P_and_dP(n, x):
+        p0, p1 = arb(1), x
+        for k in range(1, n):
+            p0, p1 = p1, ((2 * k + 1) * x * p1 - k * p0) / (k + 1)
+        dp = n * (p0 - x * p1) / (1 - x * x)
+        return p1, dp
+
+    def certified_gauss_legendre(n):
+        gx_f, _ = np.polynomial.legendre.leggauss(n)
+        nodes, weights = [], []
+        eps = arb("1e-42")
+        for x0 in gx_f:
+            x = arb(float(x0))
+            for _ in range(6):
+                p, dp = legendre_P_and_dP(n, x.mid())
+                x = x.mid() - p / dp
+            xm = x.mid()
+            plo, _ = legendre_P_and_dP(n, xm - eps)
+            phi, _ = legendre_P_and_dP(n, xm + eps)
+            assert (plo < 0 and phi > 0) or (plo > 0 and phi < 0)
+            xb = arb(xm, eps)
+            _, dpb = legendre_P_and_dP(n, xb)
+            wb = arb(2) / ((1 - xb * xb) * dpb * dpb)
+            nodes.append(xb)
+            weights.append(wb)
+        for i in range(n - 1):
+            assert nodes[i] < nodes[i + 1]
+        assert arb(2).overlaps(sum(weights, arb(0)))
+        return nodes, weights
+
+    def abs_lo(z):
+        lo = abs(z).lower()
+        return lo if lo > 0 else arb(0)
+
+    def abs_hi(z):
+        return abs(z).upper()
+
+    pi = arb.pi()
+    sq3 = arb(3).sqrt()
+    t0 = sq3 - 1
+
+    def eval_F_acb(t, s, ns, is_gt_t0):
+        um = 1 - s + t
+        up = 1 + s + t
+        u_p = um * up
+        a_s = 3 - s * s
+        t_quad = t * (2 + t)
+        w1 = -5 + s * s + t_quad
+        larg = (t_quad - 2) / a_s if is_gt_t0 else (2 - t_quad) / a_s
+        b = -u_p + acb(0.5) * w1 * larg.log()
+        b2_c2 = b * b + (pi * pi / 4) * w1 * w1 if is_gt_t0 else b * b
+        geom_pref = 288 * (t_quad * (s * s - 1) * w1)**2 * ((1 / um)**8) * ((1 / up)**8)
+        uv = u_p / 4
+        return (geom_pref * b2_c2 / 6) * (uv**(ns - 1))
+
+    def bound_F_abs(t, s, ns, is_gt_t0):
+        um, up = 1 - s + t, 1 + s + t
+        um_lo, up_lo = abs_lo(um), abs_lo(up)
+        if um_lo <= 0 or up_lo <= 0:
+            return arb("inf")
+        a_s = 3 - s * s
+        a_s_lo = abs_lo(a_s)
+        if a_s_lo <= 0:
+            return arb("inf")
+        t_quad = t * (2 + t)
+        num_l = (t_quad - 2) if is_gt_t0 else (2 - t_quad)
+        num_lo = abs_lo(num_l)
+        if num_lo <= 0:
+            return arb("inf")
+        larg_lo = num_lo / abs_hi(a_s)
+        larg_hi = abs_hi(num_l) / a_s_lo
+        log_hi = max(abs(larg_lo.log()).upper(), abs(larg_hi.log()).upper()) + pi
+        w1 = -5 + s * s + t_quad
+        w1_hi = abs_hi(w1)
+        um_hi, up_hi = abs_hi(um), abs_hi(up)
+        b_hi = um_hi * up_hi + arb(0.5) * w1_hi * log_hi
+        b2_c2_hi = b_hi * b_hi + (pi * pi / 4) * w1_hi * w1_hi if is_gt_t0 else b_hi * b_hi
+        num_hi = abs_hi(t_quad) * abs_hi(s * s - 1) * w1_hi
+        denom_lo = (um_lo**8) * (up_lo**8)
+        ns_m1 = ns - 1
+        uv_hi = (um_hi * up_hi / 4)**ns_m1 if ns_m1 >= 0 else (um_lo * up_lo / 4)**ns_m1
+        return (arb(48) * (num_hi * num_hi) / denom_lo) * b2_c2_hi * uv_hi
+
+    def series_b_over_um3(t, r):
+        um, up = t + r, 2 - r + t
+        u_p = um * up
+        a_s = 3 - (1 - r) * (1 - r)
+        delta = u_p / a_s
+        K = 55
+        dk = acb(1)
+        ssum = acb(0)
+        for k in range(K):
+            ssum += (arb(k + 1) / arb(2 * (k + 3) * (k + 2))) * dk
+            dk *= delta
+        d_abs = abs_hi(delta)
+        if not d_abs < 1:
+            return None
+        rem = (d_abs**K) / ((1 - d_abs) * 2 * (K + 2))
+        ssum += acb(arb(0, rem))
+        return (up**3 / (a_s * a_s)) * ssum
+
+    def eval_F_small_t_acb(t, r, ns):
+        um, up = t + r, 2 - r + t
+        t_quad = t * (2 + t)
+        w1 = -5 + (1 - r) * (1 - r) + t_quad
+        b3 = series_b_over_um3(t, r)
+        return 48 * (arb(4)**(1 - ns)) * (t * (2 + t) * r * (2 - r) * w1 * b3)**2 * (up**(ns - 9)) * (um**(ns - 3))
+
+    def bound_F_small_t(t, r, ns):
+        um, up = t + r, 2 - r + t
+        um_lo, up_lo = abs_lo(um), abs_lo(up)
+        if um_lo <= 0 or up_lo <= 0:
+            return arb("inf")
+        b3 = series_b_over_um3(t, r)
+        if b3 is None:
+            return arb("inf")
+        t_quad = t * (2 + t)
+        w1 = -5 + (1 - r) * (1 - r) + t_quad
+        num = abs_hi(t) * abs_hi(2 + t) * abs_hi(r) * abs_hi(2 - r) * abs_hi(w1) * abs_hi(b3)
+        return 48 * (arb(4)**(1 - ns)) * (num * num) * (up_lo**(ns - 9)) * (um_lo**(ns - 3))
+
+    def eval_F_duffy(a, xi, ns, is_tri1):
+        t, r = (a * xi, a) if is_tri1 else (a, a * xi)
+        um_fac, up = 1 + xi, 2 - r + t
+        t_quad = t * (2 + t)
+        w1 = -5 + (1 - r) * (1 - r) + t_quad
+        b3 = series_b_over_um3(t, r)
+        mid = xi * (2 + t) * (2 - r) * w1 * b3
+        return 48 * (arb(4)**(1 - ns)) * (a**(ns + 2)) * (mid * mid) * (up**(ns - 9)) * (um_fac**(ns - 3))
+
+    def bound_F_duffy(a, xi, ns, is_tri1):
+        t, r = (a * xi, a) if is_tri1 else (a, a * xi)
+        um_fac, up = 1 + xi, 2 - r + t
+        uf_lo, up_lo = abs_lo(um_fac), abs_lo(up)
+        if uf_lo <= 0 or up_lo <= 0:
+            return arb("inf")
+        b3 = series_b_over_um3(t, r)
+        if b3 is None:
+            return arb("inf")
+        t_quad = t * (2 + t)
+        w1 = -5 + (1 - r) * (1 - r) + t_quad
+        mid = abs_hi(xi) * abs_hi(2 + t) * abs_hi(2 - r) * abs_hi(w1) * abs_hi(b3)
+        return 48 * (arb(4)**(1 - ns)) * (abs_hi(a)**(ns + 2)) * (mid * mid) * (up_lo**(ns - 9)) * (uf_lo**(ns - 3))
+
+    def integrate_2d_panel(fn, bfn, a, b, c, d, nodes, weights, tol, depth=0, max_depth=6):
+        mx, hx = (a + b) / 2, (b - a) / 2
+        my, hy = (c + d) / 2, (d - c) / 2
+        n = len(nodes)
+        best_err = arb("inf")
+        for rho_s in ("2.0", "1.6", "1.35"):
+            rho = arb(rho_s)
+            rx_re, rx_im = hx * (rho + 1 / rho) / 2, hx * (rho - 1 / rho) / 2
+            ry_re, ry_im = hy * (rho + 1 / rho) / 2, hy * (rho - 1 / rho) / 2
+            xb = acb(arb(mx, rx_re), arb(0, rx_im))
+            yb = acb(arb(my, ry_re), arb(0, ry_im))
+            M = bfn(xb, yb)
+            if M.is_finite():
+                err = 4 * (b - a) * (d - c) * M * (2 * (rho**(-2 * n)) / (1 - 1 / rho))
+                if err < best_err:
+                    best_err = err
+                if best_err <= tol:
+                    break
+        if best_err <= tol or (depth >= max_depth and best_err.is_finite()):
+            total = arb(0)
+            xs = [mx + hx * xi for xi in nodes]
+            ys = [my + hy * yj for yj in nodes]
+            for xi, wi in zip(xs, weights):
+                s_row = arb(0)
+                for yj, wj in zip(ys, weights):
+                    s_row += wj * fn(acb(xi), acb(yj)).real
+                total += wi * s_row
+            return hx * hy * total + arb(0, best_err)
+        if depth >= max_depth:
+            raise RuntimeError(f"Panel enclose failed [{float(a):.3f},{float(b):.3f}]x[{float(c):.3f},{float(d):.3f}]")
+        if b - a >= d - c:
+            return (
+                integrate_2d_panel(fn, bfn, a, mx, c, d, nodes, weights, tol / 2, depth + 1, max_depth)
+                + integrate_2d_panel(fn, bfn, mx, b, c, d, nodes, weights, tol / 2, depth + 1, max_depth)
+            )
+        return (
+            integrate_2d_panel(fn, bfn, a, b, c, my, nodes, weights, tol / 2, depth + 1, max_depth)
+            + integrate_2d_panel(fn, bfn, a, b, my, d, nodes, weights, tol / 2, depth + 1, max_depth)
+        )
+
+    nodes, weights = certified_gauss_legendre(24)
+
+    def certify_Q(ns_str):
+        ns = arb(ns_str)
+        ptol = arb("1e-12") * (arb(1000) if float(ns) >= 2.3 else arb(10) if float(ns) >= 2.1 else arb(1))
+        total = arb(0)
+        # 1. [0, 0.2] x [0, 1] via series + Duffy triangles
+        total += integrate_2d_panel(lambda t, r: eval_F_small_t_acb(t, r, ns), lambda t, r: bound_F_small_t(t, r, ns), arb(0), arb("0.2"), arb("0.2"), arb(1), nodes, weights, ptol)
+        total += integrate_2d_panel(lambda r, xi: eval_F_duffy(r, xi, ns, True), lambda r, xi: bound_F_duffy(r, xi, ns, True), arb(0), arb("0.2"), arb(0), arb(1), nodes, weights, ptol)
+        total += integrate_2d_panel(lambda t, xi: eval_F_duffy(t, xi, ns, False), lambda t, xi: bound_F_duffy(t, xi, ns, False), arb(0), arb("0.2"), arb(0), arb(1), nodes, weights, ptol)
+        # 2. [0.2, t0 - e^(-Y)] and [t0 + e^(-Y), t0 + 1] via t = t0 +/- e^(-y)
+        Y = arb(44)
+        yL0 = -(t0 - arb("0.2")).log()
+        y_panels_L = [yL0, arb(1), arb(2), arb(4), arb(8), arb(14), arb(22), arb(32), Y]
+        for ya, yb in zip(y_panels_L[:-1], y_panels_L[1:]):
+            if ya < yb:
+                total += integrate_2d_panel(
+                    lambda y, s: eval_F_acb(t0 - (-y).exp(), s, ns, False) * (-y).exp(),
+                    lambda y, s: bound_F_abs(t0 - (-y).exp(), s, ns, False) * abs_hi((-y).exp()),
+                    ya, yb, arb(0), arb(1), nodes, weights, ptol)
+        y_panels_R = [arb(0), arb(1), arb(2), arb(4), arb(8), arb(14), arb(22), arb(32), Y]
+        for ya, yb in zip(y_panels_R[:-1], y_panels_R[1:]):
+            total += integrate_2d_panel(
+                lambda y, s: eval_F_acb(t0 + (-y).exp(), s, ns, True) * (-y).exp(),
+                lambda y, s: bound_F_abs(t0 + (-y).exp(), s, ns, True) * abs_hi((-y).exp()),
+                ya, yb, arb(0), arb(1), nodes, weights, ptol)
+        # 3. Rigorous analytic slit enclosure on [t0 - delta, t0 + delta], delta = e^(-Y)
+        delta = (-Y).exp()
+        assert delta < arb("0.01")
+        assert (2 * sq3 - delta) / 3 > arb(-1).exp() and (2 * sq3 + delta) / 2 < arb(1).exp()
+        um_lo, um_hi = t0 - delta, arb(1) + t0 + delta
+        up_lo, up_hi = arb(1) + t0 - delta, arb(2) + t0 + delta
+        t_hi = t0 + delta
+        tq_hi = t_hi * (2 + t_hi)
+        w1_hi = arb(5) + tq_hi
+        C_pref = (arb(48) * (tq_hi * w1_hi)**2 / ((um_lo**8) * (up_lo**8))) * (((um_hi * up_hi / 4) if ns >= 1 else (um_lo * up_lo / 4))**(ns - 1))
+        a_c = um_hi * up_hi + arb(0.5) * w1_hi
+        b_c = arb(0.5) * w1_hi
+        L = 1 - delta.log()
+        slit_err = 2 * C_pref * delta * ((a_c + b_c * L)**2 + b_c * b_c + (pi * pi / 4) * w1_hi * w1_hi)
+        total += arb(0, slit_err)
+        # 4. [t0 + 1, 10]
+        total += integrate_2d_panel(lambda t, s: eval_F_acb(t, s, ns, True), lambda t, s: bound_F_abs(t, s, ns, True), t0 + 1, arb(10), arb(0), arb(1), nodes, weights, ptol)
+        # 5. [10, e^Xi] via t = e^xi
+        a_dec = 5 - 2 * ns
+        xi0 = arb(10).log()
+        Xi = xi0 + arb(45) / a_dec
+        n_p = max(6, int(float((Xi - xi0) / 3)) + 1)
+        edges = [xi0 + (Xi - xi0) * i / n_p for i in range(n_p + 1)]
         for ea, eb in zip(edges[:-1], edges[1:]):
-            xi = 0.5 * (eb + ea) + 0.5 * (eb - ea) * gx
-            wxi = 0.5 * (eb - ea) * gw
-            t_arr = np.exp(xi)
-            # Note: compute w1, um, up directly via t_arr safely (for t_arr > 1e100, use exact asymptotic!)
-            small_mask = xi < 20.0
-            if np.any(small_mask):
-                total += panel_sum(t_arr[small_mask], wxi[small_mask] * t_arr[small_mask])
-            if np.any(~small_mask):
-                xis = xi[~small_mask]
-                wxis = wxi[~small_mask]
-                # Exact leading asymptotic for t = e^xi >> 1:
-                # u ~ v ~ t/2, geom ~ 1, pref ~ 288 / t^8, b_sq ~ t^4 * (-1 + 0.5*log(t^2/(3-s^2)))^2,
-                # c_sq ~ (pi^2/4)*t^4, (u*v)^(ns-1) ~ (t^2/4)^(ns-1)
-                # => dt * integrand = (1/6) * 288 * 4^(1-ns) * exp(-a_dec * xi) * [ (xi - 1 - 0.5*log(3-s^2))^2 + pi^2/4 ]
-                s = 0.5 * (gx + 1.0)[None, :]
-                ws = 0.5 * gw[None, :]
-                xx = xis[:, None]
-                ww = wxis[:, None]
-                val = (48.0 * 4.0**(1.0 - ns_val)) * (s**2 - 1.0)**2 * np.exp(-a_dec * xx) * ((xx - 1.0 - 0.5 * np.log(3.0 - s**2))**2 + math.pi**2 / 4.0)
-                total += float(np.sum(ww * ws * val))
+            total += integrate_2d_panel(
+                lambda xi, s: eval_F_acb(xi.exp(), s, ns, True) * xi.exp(),
+                lambda xi, s: bound_F_abs(xi.exp(), s, ns, True) * abs_hi(xi.exp()),
+                ea, eb, arb(0), arb(1), nodes, weights, ptol)
+        # 6. Rigorous closed-form analytic tail enclosure on [e^Xi, inf)
+        T = Xi.exp()
+        assert Xi >= 4 and T >= 10
+        invT = 1 / T
+        fac_up = ((1 + 2 * invT)**2) * ((1 + 3 * invT)**max(float(ns) - 1.0, 0.0))
+        c_tail = arb(48) * (arb(4)**(1 - ns)) * fac_up * arb(8) / arb(15)
+        e_aXi = (-a_dec * Xi).exp()
+        int_xi2 = e_aXi * (Xi * Xi / a_dec + 2 * Xi / (a_dec**2) + 2 / (a_dec**3))
+        tail_upper = c_tail * (4 * int_xi2 + (pi * pi / 4) * e_aXi / a_dec)
+        total += arb(0, tail_upper)
         return total
 
-    # Cross-check Q(1.0) in 30-dps mpmath!
-    for ns_val, pub_val in sorted(pub_table.items()):
-        q_val = eval_Q(ns_val)
-        rel = (q_val - pub_val) / pub_val
+    results = []
+    max_rel_diff = 0.0
+    max_rel_rad = 0.0
+    all_pub_enclosed = True
+    q1_ball = None
+    for ns_str, (ns_val, pub_val, h_ulp) in sorted(pub_table.items(), key=lambda kv: kv[1][0]):
+        q_ball = certify_Q(ns_str)
+        if ns_str == "1.0":
+            q1_ball = q_ball
+        mid = float(q_ball.mid())
+        rad = float(q_ball.rad())
+        rel_rad = rad / abs(mid)
+        max_rel_rad = max(max_rel_rad, rel_rad)
+        rel = (mid - pub_val) / pub_val
         max_rel_diff = max(max_rel_diff, abs(rel))
+        pub_enclosed = arb(str(pub_val), h_ulp).overlaps(q_ball)
+        if not pub_enclosed:
+            all_pub_enclosed = False
         results.append({
             "n_s": ns_val,
-            "Q_computed": f"{q_val:.10f}",
+            "Q_arb_ball": arb_str(q_ball, 14),
+            "Q_computed": f"{mid:.10f}",
+            "Q_rad": f"{rad:.3e}",
+            "Q_rel_rad": f"{rel_rad:.3e}",
             "Q_published_KT_Table1": pub_val,
+            "pub_rounding_ball_overlaps": bool(pub_enclosed),
             "rel_diff": f"{rel:+.3e}",
         })
-    # Also certify Q(1.0) via direct 2D mpmath Gauss/tanh-sinh for exact cross-check against KT comment "% 0.8222435684057772"
-    q1 = eval_Q(1.0)
-    kt_comment = 0.8222435684057772
-    q1_err = abs(q1 - kt_comment)
-    mp.mp.dps = old_dps
+    kt_comment_str = "0.8222435684057772"
+    q1_err = abs(float(q1_ball.mid()) - float(kt_comment_str))
+    q1_comment_enclosed = arb(kt_comment_str, "1e-16").overlaps(q1_ball)
+    ctx.dps = old_ctx_dps
+    mp.mp.dps = old_mp_dps
     return {
+        "method": "Rigorous python-flint Arb/ACB 2D tensor-product GL(24) (IVT-certified nodes/weights, Cauchy-Chebyshev Bernstein-ellipse remainder bounds, Duffy desingularization, exp-maps + analytic slit bound at t0, closed-form tail bound)",
         "rows": results,
-        "Q_1_computed": f"{q1:.16f}",
-        "Q_1_KT_source_comment": f"{kt_comment:.16f}",
+        "Q_1_arb_ball": arb_str(q1_ball, 16),
+        "Q_1_computed": f"{float(q1_ball.mid()):.16f}",
+        "Q_1_rad": f"{float(q1_ball.rad()):.3e}",
+        "Q_1_KT_source_comment": kt_comment_str,
+        "Q_1_comment_enclosed": bool(q1_comment_enclosed),
         "Q_1_abs_diff": f"{q1_err:.3e}",
+        "max_rel_rad": f"{max_rel_rad:.3e}",
+        "all_table1_pub_enclosed": bool(all_pub_enclosed),
         "max_table1_rel_diff": f"{max_rel_diff:.3e}",
     }
 
@@ -659,9 +854,12 @@ def certify_collinear_psi2_resonance():
     """
     Directly integrate the exact 2nd-order radiation-era scalar Green's function
     for I_Psi(u_bar, v_bar, y) using the exact source S_r^(2) from arXiv:2307.13633v2 Eq. (A.16)
-    at BOTH collinear resonance (u_bar = v_bar = 0.5, u_bar + v_bar = 1)
-    and non-collinear (u_bar = v_bar = 1.0)!
-    Checks whether y^2 * |I_Psi| grows linearly with y (secular resonance: Psi^(2) ~ 1/y vs linear T_Phi ~ 1/y^2)!
+    on BOTH collinear resonant branches |u_bar +/- v_bar| = 1:
+      - parallel:     u_bar + v_bar = 1  [(0.5, 0.5) and (0.8, 0.2), N_fac = +2*ub*vb]
+      - antiparallel: |u_bar - v_bar| = 1 [(1.5, 0.5) and (2.0, 1.0), N_fac = -2*ub*vb]
+    and on strictly non-collinear controls |u_bar - v_bar| < 1 < u_bar + v_bar:
+      - (1.0, 1.0) and (1.2, 0.8).
+    Both collinear branches share the exact universal slope 9*sqrt(3) = 15.58845727!
     """
     def T_rd(z):
         s = z / mp.sqrt(3)
@@ -788,24 +986,44 @@ def certify_collinear_psi2_resonance():
         return snaps, N_fac
 
     coll, N_coll = integrate_z(0.5, 0.5)
+    coll_asym, N_coll_asym = integrate_z(0.8, 0.2)
+    anti_1, N_anti_1 = integrate_z(1.5, 0.5)
+    anti_2, N_anti_2 = integrate_z(2.0, 1.0)
     nonc, N_nonc = integrate_z(1.0, 1.0)
-    # Analytic prediction (universal for all collinear ub + vb = 1):
-    #   N_fac = 3*(ub*vb - ub*vb/3) = 2*ub*vb.
-    #   dT1 * dT2 ~ (3*sqrt(3)*sin(ub*y/sq3)/(ub*y^2)) * (3*sqrt(3)*sin(vb*y/sq3)/(vb*y^2))
-    #             = 27 / (ub*vb*y^4) * sin(ub*y/sq3)*sin(vb*y/sq3).
-    #   A_s ~ 2*y^2*dT1*dT2, so -(1/3)*N_fac*A_s ~ -(4/3)*27*sin*sin/y^2
-    #       = +18*cos((ub+vb)*y/sq3)/y^2 - 18*cos((ub-vb)*y/sq3)/y^2.
-    #   For ub+vb=1, z'' + z/3 = 18*cos(y/sq3) has resonant particular solution
+    nonc_asym, N_nonc_asym = integrate_z(1.2, 0.8)
+    # Analytic prediction (universal for ALL collinear pairs |ub +/- vb| = 1):
+    #   Parallel (ub + vb = 1):      N_fac = +2*ub*vb => +18*cos((ub+vb)*y/sq3)/y^2 = +18*cos(y/sq3)/y^2
+    #   Antiparallel (|ub - vb| = 1): N_fac = -2*ub*vb => +18*cos((ub-vb)*y/sq3)/y^2 = +18*cos(y/sq3)/y^2
+    # In both cases, z'' + z/3 = 18*cos(y/sq3) has resonant particular solution
     #   z_p(y) = (18 / (2/sq3)) * y * sin(y/sq3) = 9*sqrt(3) * y * sin(y/sq3),
     #   i.e., universal slope 9*sqrt(3) = 15.58845727!
+    # Strictly non-collinear pairs (|ub - vb| < 1 < ub + vb) stay bounded in z_p(y) (Psi^(2) ~ y^-2).
     anal_slope = 9.0 * math.sqrt(3.0)
-    emp_slope = (coll[600]["z_env_y2_IPsi"] - coll[200]["z_env_y2_IPsi"]) / 400.0
+    def slope_200_600(sn):
+        return (sn[600]["z_env_y2_IPsi"] - sn[200]["z_env_y2_IPsi"]) / 400.0
+    emp_slope = slope_200_600(coll)
+    emp_asym = slope_200_600(coll_asym)
+    emp_anti1 = slope_200_600(anti_1)
+    emp_anti2 = slope_200_600(anti_2)
+    max_rel_err = max(abs(s / anal_slope - 1.0) for s in (emp_slope, emp_asym, emp_anti1, emp_anti2))
     return {
+        "resonance_condition": "|u_bar +/- v_bar| = 1 (parallel u_bar + v_bar = 1 and antiparallel |u_bar - v_bar| = 1; strictly non-collinear |u_bar - v_bar| < 1 < u_bar + v_bar stay bounded)",
         "analytic_collinear_z_slope": round(anal_slope, 8),
         "empirical_collinear_z_slope_200_600": round(emp_slope, 8),
         "slope_ratio": round(emp_slope / anal_slope, 6),
+        "empirical_parallel_u08_v02_slope": round(emp_asym, 8),
+        "parallel_u08_v02_slope_ratio": round(emp_asym / anal_slope, 6),
+        "empirical_antiparallel_u15_v05_slope": round(emp_anti1, 8),
+        "antiparallel_u15_v05_slope_ratio": round(emp_anti1 / anal_slope, 6),
+        "empirical_antiparallel_u2_v1_slope": round(emp_anti2, 8),
+        "antiparallel_u2_v1_slope_ratio": round(emp_anti2 / anal_slope, 6),
+        "max_collinear_slope_rel_err": f"{max_rel_err:.6f}",
         "collinear_u05_v05": {"N_fac": N_coll, "snapshots": list(coll.values())},
+        "parallel_u08_v02": {"N_fac": N_coll_asym, "snapshots": list(coll_asym.values())},
+        "antiparallel_u15_v05": {"N_fac": N_anti_1, "snapshots": list(anti_1.values())},
+        "antiparallel_u2_v1": {"N_fac": N_anti_2, "snapshots": list(anti_2.values())},
         "noncollinear_u1_v1": {"N_fac": N_nonc, "snapshots": list(nonc.values())},
+        "noncollinear_u12_v08": {"N_fac": N_nonc_asym, "snapshots": list(nonc_asym.values())},
     }
 
 
@@ -815,19 +1033,19 @@ def main():
     kt_it = certify_kt_and_gauge_cancellation()
     print(f"    max KT err = {kt_it['max_kt_err']}, max IT resid = {kt_it['max_it_resid']}, max IT rad = {kt_it['max_it_rad']}")
 
-    print("2/4 Certifying KT Table I Q(n_s)...")
+    print("2/4 Certifying KT Table I Q(n_s) with rigorous 2D Arb/ACB enclosures...")
     kt_tab = certify_kt_table1()
-    print(f"    Q(1.0) = {kt_tab['Q_1_computed']} (KT comment: {kt_tab['Q_1_KT_source_comment']}), max Table I rel diff = {kt_tab['max_table1_rel_diff']}")
+    print(f"    Q(1.0) = {kt_tab['Q_1_arb_ball']} (KT comment enclosed={kt_tab['Q_1_comment_enclosed']}), max rel rad = {kt_tab['max_rel_rad']}, all pub enclosed = {kt_tab['all_table1_pub_enclosed']}, max Table I rel diff = {kt_tab['max_table1_rel_diff']}")
 
     print("3/4 Exact analytic Si/Ci evaluation of Yuan-Chen-Huang (1906.11549v2) I_2, I_3, I_4...")
     yuan = certify_yuan_1906()
     print(f"    max |I2^2 - 4*I_KT^2|/4*I_KT^2 = {yuan['max_I2_sq_rel_err_vs_KT']}, pos I2*I4 count = {len(yuan['positive_I24_k_tildes'])}, neg I2*I4 k_tildes = {yuan['negative_I24_k_tildes']}")
 
-    print("4/4 Certifying Iovino HYK superhorizon correlator & collinear Psi^(2) secular resonance...")
+    print("4/4 Certifying Iovino HYK superhorizon correlator & parallel/antiparallel collinear Psi^(2) resonance...")
     iov = certify_iovino_hyk()
     coll = certify_collinear_psi2_resonance()
-    print(f"    Collinear Psi^(2) z_env/y slope: empirical={coll['empirical_collinear_z_slope_200_600']} vs analytic={coll['analytic_collinear_z_slope']} (ratio={coll['slope_ratio']})")
-    print(f"    Non-collinear u=v=1 z_env(y=600)={coll['noncollinear_u1_v1']['snapshots'][-1]['z_env_y2_IPsi']} (bounded!)")
+    print(f"    Parallel (0.5,0.5)/(0.8,0.2) ratios = {coll['slope_ratio']}/{coll['parallel_u08_v02_slope_ratio']}; Antiparallel (1.5,0.5)/(2,1) ratios = {coll['antiparallel_u15_v05_slope_ratio']}/{coll['antiparallel_u2_v1_slope_ratio']} vs 9*sqrt(3)={coll['analytic_collinear_z_slope']}")
+    print(f"    Non-collinear (1,1)/(1.2,0.8) z_env(y=600) = {coll['noncollinear_u1_v1']['snapshots'][-1]['z_env_y2_IPsi']}/{coll['noncollinear_u12_v08']['snapshots'][-1]['z_env_y2_IPsi']} (bounded)")
 
     out = {
         "kt_and_gauge_cancellation": kt_it,
